@@ -1,30 +1,148 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quel POKéMON es-tu ? ({{ .Version }})</title>
+    <title>Quel Pokémon es-tu ? ({{ .Version }})</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: radial-gradient(circle at top, #ff6b6b 0%, #c0392b 45%, #2c1a1a 100%);
+            color: #2d2d2d;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+        }
+
+        .header {
+            background: #e3350d;
+            color: #fff;
+            padding: 1.2rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+            border-bottom: 6px solid #222;
+        }
+
+        .ball {
+            width: 32px; height: 32px; flex-shrink: 0;
+            border-radius: 50%;
+            border: 3px solid #222;
+            background: linear-gradient(#fff 0 45%, #222 45% 55%, #fff 55%);
+            position: relative;
+        }
+        .ball::after {
+            content: ""; position: absolute;
+            width: 10px; height: 10px; border-radius: 50%;
+            background: #fff; border: 3px solid #222;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+        }
+
+        .header h1 { font-size: 1.25rem; font-weight: 800; }
+        .version {
+            margin-left: auto;
+            font-size: .75rem;
+            background: rgba(0, 0, 0, .25);
+            padding: .25rem .6rem;
+            border-radius: 999px;
+        }
+
+        .pokemon {
+            text-align: center;
+            padding: 1.5rem 1.5rem .5rem;
+            background: linear-gradient(#f7f7f7, #fff);
+        }
+
+        .pokemon img {
+            width: 75%;
+            max-width: 260px;
+            filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .25));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .id { color: #999; font-weight: 700; font-size: .9rem; margin-top: .5rem; }
+
+        .name {
+            font-size: 2rem;
+            font-weight: 800;
+            text-transform: capitalize;
+            color: #222;
+        }
+
+        .hello { color: #666; margin-top: .3rem; min-height: 1.2em; }
+
+        form { padding: 1.5rem; display: flex; flex-direction: column; gap: .8rem; }
+
+        label { font-weight: 600; font-size: .9rem; color: #555; }
+
+        input {
+            width: 100%;
+            padding: .85rem 1rem;
+            font-size: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        input:focus { border-color: #e3350d; }
+
+        button {
+            padding: .9rem;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: #e3350d;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform .1s, background .2s;
+        }
+        button:hover { background: #c22a08; }
+        button:active { transform: scale(.98); }
+    </style>
 </head>
 
 <body>
-    <div style="margin-left: auto; margin-right: auto; width: 30%;">
-        <h1 style="display: block; margin-left: auto; margin-right: auto; width: fit-content; color: darkslategrey;">
-            Quel Pokémon es-tu ? ({{ .Version }})</h1>
-        <img width="100%"
-            src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{{.PokemonID}}.png">
-        <h2 style="display: block; margin-left: auto; margin-right: auto; width: fit-content; color: rgb(30, 64, 64);">
-            {{ .PokemonName }}</h1>
-            <div>
-                <form action="" method="GET">
-                    <label style="margin-bottom: 2em;" for="name">Votre prénom</label>
-                    <input style="margin-bottom: 2em; width: 100%;" type="text" name="name" id="name" value="{{.Name}}">
-                    <button type="submit"
-                        style="display: block; margin-left: auto; margin-right: auto; width: 33%; padding: 1em; color: rgb(30, 37, 37); background-color: bisque;">
-                        Découvrez votre pokémon</button>
-                </form>
-            </div>
-    </div>
+    <main class="card">
+        <div class="header">
+            <div class="ball"></div>
+            <h1>Quel Pokémon es-tu ?</h1>
+            <span class="version">{{ .Version }}</span>
+        </div>
+
+        <section class="pokemon">
+            <img alt="{{ .PokemonName }}"
+                src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{{ .PokemonID }}.png">
+            <p class="id">#{{ printf "%03d" .PokemonID }}</p>
+            <h2 class="name">{{ .PokemonName }}</h2>
+            <p class="hello">{{ if .Name }}{{ .Name }}, tu es {{ .PokemonName }} !{{ end }}</p>
+        </section>
+
+        <form action="" method="GET">
+            <label for="name">Votre prénom</label>
+            <input type="text" name="name" id="name" value="{{ .Name }}" placeholder="Ex : Sacha" autocomplete="off">
+            <button type="submit">Découvrez votre Pokémon</button>
+        </form>
+    </main>
 </body>
 
 </html>
