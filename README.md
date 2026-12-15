@@ -1,2 +1,0 @@
-# Pokeapp
-Cours MICSI26 - INFAL122-198
