@@ -24,6 +24,8 @@ env:
   IMAGE_NAME: quelpoke
   # Port ouvert sur la VM (le pare-feu n'autorise que 8080 à 8085)
   APP_PORT: "8080"
+  # Nom unique du conteneur (chez Raph : quelpoke-raph)
+  CONTAINER_NAME: quelpoke-romain
 
 jobs:
   # 1. CI : le code compile et passe go vet
@@ -106,8 +108,8 @@ jobs:
           IMAGE="$REGISTRY/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME:$VERSION"
           REMOTE="sudo docker login -u oauth2accesstoken --password-stdin https://$REGISTRY \
             && sudo docker pull $IMAGE \
-            && (sudo docker rm -f quelpoke || true) \
-            && sudo docker run -d --name quelpoke --restart unless-stopped -p $APP_PORT:8080 -e VERSION=$VERSION $IMAGE \
+            && (sudo docker rm -f $CONTAINER_NAME || true) \
+            && sudo docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $APP_PORT:8080 -e VERSION=$VERSION $IMAGE \
             && sudo docker image prune -f"
           gcloud auth print-access-token | gcloud compute ssh "$VM_USER@$VM_NAME" \
             --zone "$VM_ZONE" \
