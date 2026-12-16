@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 env:
-    IMAGE: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke
+  IMAGE: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke
 
 jobs:
   deploy:
@@ -33,7 +33,7 @@ jobs:
 
       - name: Déployer sur la VM
         env:
-            HOST: alice@34.156.42.48
+          HOST: alice@34.156.42.48
           TAG: v${{ github.event.workflow_run.run_number }}
         run: |
           gcloud auth print-access-token | ssh "$HOST" \
