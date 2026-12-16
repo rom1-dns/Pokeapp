@@ -1,3 +1,5 @@
 FROM golang:1.27
+WORKDIR /app
 COPY . .
-CMD ["go", "run", "main.go"]
+RUN go build -o pokeapp main.go
+CMD ["./pokeapp"]
