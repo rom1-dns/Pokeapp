@@ -1,0 +1,131 @@
+name: CI/CD quelpoke
+
+# Se lance à chaque push sur main, à chaque tag vX.Y.Z,
+# et à la main depuis l'onglet Actions (bouton "Run workflow")
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois sur la VM
+concurrency:
+  group: deploy-quelpoke
+  cancel-in-progress: false
+
+# Variables données par le prof (pas secrètes)
+env:
+  GCP_PROJECT_ID: cs-poc-hpzdycpiqjyvinhrczvlwcn
+  ARTIFACT_LOCATION: europe-west1
+  ARTIFACT_REPO_ID: quelpoke-alice
+  IMAGE_NAME: quelpoke
+  # Port ouvert sur la VM (le pare-feu n'autorise que 8080 à 8085)
+  APP_PORT: "8080"
+
+jobs:
+  # 1. CI : le code compile et passe go vet
+  check:
+    name: Vérifier le code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go build
+        run: go build -o /dev/null .
+
+  # 2. Build de l'image Docker et envoi vers Artifact Registry
+  build:
+    name: Construire et publier l'image
+    needs: check
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Version = nom du tag (ex : v1.2.0) ou les 7 premiers caractères du commit
+      - name: Calculer la version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "value=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build et push de l'image
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          REGISTRY="$ARTIFACT_LOCATION-docker.pkg.dev"
+          IMAGE="$REGISTRY/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME:$VERSION"
+          gcloud auth configure-docker "$REGISTRY" --quiet
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "Image publiée : $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+
+  # 3. CD : la VM récupère la nouvelle image et relance le conteneur
+  deploy:
+    name: Déployer sur la VM
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      VM_USER: ${{ secrets.GCP_VM_USER }}
+      VM_NAME: ${{ secrets.GCP_VM_NAME }}
+      VM_ZONE: ${{ secrets.GCP_VM_ZONE }}
+      VM_IP: ${{ secrets.GCP_VM_IP }}
+    steps:
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # On envoie un jeton d'accès temporaire à la VM (par l'entrée standard,
+      # pour qu'il n'apparaisse nulle part) pour qu'elle puisse télécharger l'image
+      - name: Mettre à jour le conteneur sur la VM
+        run: |
+          REGISTRY="$ARTIFACT_LOCATION-docker.pkg.dev"
+          IMAGE="$REGISTRY/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME:$VERSION"
+          REMOTE="sudo docker login -u oauth2accesstoken --password-stdin https://$REGISTRY \
+            && sudo docker pull $IMAGE \
+            && (sudo docker rm -f quelpoke || true) \
+            && sudo docker run -d --name quelpoke --restart unless-stopped -p $APP_PORT:8080 -e VERSION=$VERSION $IMAGE \
+            && sudo docker image prune -f"
+          gcloud auth print-access-token | gcloud compute ssh "$VM_USER@$VM_NAME" \
+            --zone "$VM_ZONE" \
+            --project "$GCP_PROJECT_ID" \
+            --quiet \
+            --strict-host-key-checking=no \
+            --command "$REMOTE"
+
+      # La page affiche la version : on attend de la voir en ligne
+      - name: Vérifier que la nouvelle version répond
+        run: |
+          for _ in $(seq 1 10); do
+            if curl -fsS "http://$VM_IP:$APP_PORT/" | grep -q "$VERSION"; then
+              echo "OK : la version $VERSION est en ligne sur http://$VM_IP:$APP_PORT"
+              echo "Version $VERSION en ligne sur http://$VM_IP:$APP_PORT" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "La VM ne répond pas avec la version $VERSION" >&2
+          exit 1
