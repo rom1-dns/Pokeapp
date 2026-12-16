@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  IMAGE: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-romain/quelpoke
+    IMAGE: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke
 
 jobs:
   build:
