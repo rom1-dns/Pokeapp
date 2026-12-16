@@ -33,7 +33,7 @@ jobs:
 
       - name: Déployer sur la VM
         env:
-          HOST: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
+            HOST: alice@34.156.42.48
           TAG: v${{ github.event.workflow_run.run_number }}
         run: |
           gcloud auth print-access-token | ssh "$HOST" \
