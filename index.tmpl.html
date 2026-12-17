@@ -111,6 +111,12 @@ kbd{display:inline-block;min-width:1.6rem;text-align:center;padding:.1rem .4rem;
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,160%);z-index:60;padding:.7rem 1.2rem;border-radius:999px;background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;font-weight:700;box-shadow:0 10px 30px -10px #000;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 footer{text-align:center;color:var(--mute);font-size:.76rem;padding:1.4rem 0 3rem}
+#connecting .panel{text-align:center;max-width:460px;margin:3rem auto}
+.spin{font-size:3.2rem;animation:spin 1.3s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#connecting h2{font-size:1.5rem;margin:.8rem 0 .3rem}
+#join .addrow{flex-wrap:wrap}
+#join .addrow input{min-width:12rem}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -211,6 +217,18 @@ footer{text-align:center;color:var(--mute);font-size:.76rem;padding:1.4rem 0 3re
     </div>
     <div class="board" id="board"></div>
   </section>
+
+  <section id="connecting" class="screen" hidden>
+    <div class="panel">
+      <div class="spin">🎲</div>
+      <h2 id="connMsg">Connexion au salon…</h2>
+      <p class="muted" id="connSub">On te connecte à tout le monde, un instant…</p>
+      <div id="connErr" hidden style="margin-top:1rem">
+        <p class="muted" style="margin-bottom:.8rem">Impossible de joindre le salon. Vérifie le code, ta connexion internet, ou essaie un autre réseau (ex. partage de connexion).</p>
+        <button type="button" class="btn" id="connRetry">↻ Réessayer</button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer>Cours MICSI26 · INFAL122-198 · Jeu entre amis — restez bienveillants 💜 · <kbd>?</kbd> pour l'aide</footer>
@@ -278,6 +296,7 @@ var FIRST = {{ .Name }};
   var motion=store("motion"); if(motion===null)motion=true;
   var theme=store("theme")||"dark";
   var me=Math.random().toString(36).slice(2,10), es=null, topic="";
+  var connecting=false, joined=false, retryTimer=0, failTimer=0;
 
   /* ====== RÉSEAU (ntfy.sh, public & gratuit) ====== */
   function connect(){
@@ -295,10 +314,10 @@ var FIRST = {{ .Name }};
   function pub(m){ if(!online)return; m.from=me; fetch("https://ntfy.sh/"+encodeURIComponent(topic),{method:"POST",body:JSON.stringify(m)}).catch(function(){}); }
   function onMsg(m){
     if(m.from===me)return;
-    if(m.t==="state"){ if(!isHost){ G=m.s; render(); } }
+    if(m.t==="state"){ if(!isHost){ if(!joined){joined=true;connecting=false;clearJoinWatch();} G=m.s; render(); } }
     else if(isHost){
       if(m.t==="hello"){ commit(); }
-      else if(m.t==="join"){ if(!G.players.some(function(p){return p.name.toLowerCase()===m.name.toLowerCase();})){ addPlayer(m.name); } else commit(); }
+      else if(m.t==="join"){ if(!G.players.some(function(p){return p.name.toLowerCase()===m.name.toLowerCase();})){ addPlayer(m.name); } else commit(); setTimeout(function(){ if(online&&isHost) pub({t:"state",s:G}); },600); }
       else if(m.t==="act"){ hostApply(m, m.name); }
     }
   }
@@ -344,6 +363,8 @@ var FIRST = {{ .Name }};
   },250);
 
   function render(){
+    if(connecting){ $("setup").hidden=true;$("game").hidden=true;$("connecting").hidden=false;$("liveTag").hidden=!online;if(online)$("liveCode").textContent=room;return; }
+    $("connecting").hidden=true;
     $("setup").hidden=G.screen!=="setup";
     $("game").hidden=G.screen!=="game";
     $("bRestart").hidden=!online&&G.screen==="setup";
@@ -440,12 +461,24 @@ var FIRST = {{ .Name }};
     render();toast("Salon "+room+" créé 🎉");
   };
   $("bCopy").onclick=function(){var v=$("inviteLink").value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(function(){toast("🔗 Lien copié");});else toast(v);};
+  function clearJoinWatch(){ if(retryTimer)clearInterval(retryTimer); if(failTimer)clearTimeout(failTimer); retryTimer=failTimer=0; }
+  function startJoinWatch(){
+    clearJoinWatch();
+    retryTimer=setInterval(function(){ if(!joined){ pub({t:"join",name:myName}); pub({t:"hello"}); } },2200);
+    failTimer=setTimeout(function(){ if(!joined){ $("connMsg").textContent="Connexion impossible"; $("connSub").hidden=true; $("connErr").hidden=false; } },12000);
+  }
+  function joinRoom(){
+    joined=false;connecting=true;online=true;isHost=false;
+    $("connMsg").textContent="Connexion au salon "+room+"…";$("connSub").hidden=false;$("connErr").hidden=true;
+    render();
+    connect();pub({t:"join",name:myName});pub({t:"hello"});
+    startJoinWatch();
+  }
   $("joinGo").onclick=function(){
     var n=$("joinName").value.trim(); if(!n){$("joinName").focus();return;}
-    myName=n;online=true;isHost=false;
-    connect();pub({t:"join",name:n});pub({t:"hello"});
-    $("join").close();toast("Connexion au salon "+room+"…");
+    myName=n;$("join").close();joinRoom();
   };
+  $("connRetry").onclick=function(){ if(es){es.close();es=null;} joinRoom(); };
   $("joinName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("joinGo").click();}});
 
   /* ====== outils ====== */
