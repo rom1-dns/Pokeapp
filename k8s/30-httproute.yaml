@@ -14,7 +14,7 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /quelpoke-romain
+            value: /romain
       backendRefs:
         - kind: Service
           name: quelpoke
