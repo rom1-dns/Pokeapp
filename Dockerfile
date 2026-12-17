@@ -1,9 +1,8 @@
-FROM golang:1.27
-WORKDIR /app
-COPY . .
-RUN go build -o pokeapp main.go
-<<<<<<< HEAD
-CMD ["./pokeapp"]
-=======
-CMD ["./pokeapp"]
->>>>>>> d1b7b85 (Nouveau contenair pour Le R)
+(
+echo FROM golang:1.27
+echo WORKDIR /app
+echo COPY . .
+echo RUN go build -o pokeapp main.go
+echo CMD ["./pokeapp"]
+) > Dockerfile
+type Dockerfile
