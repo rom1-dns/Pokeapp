@@ -1,0 +1,22 @@
+name: quelpoke
+replicaCount: 1
+image:
+  repository: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke-romain
+  tag: ""            # vide = appVersion du Chart ; sinon --set image.tag=vX.Y.Z
+  pullPolicy: IfNotPresent
+containerPort: 8080
+service:
+  port: 80
+  targetPort: 8080
+route:
+  gatewayName: external-http-gateway
+  gatewayNamespace: infra
+  hostname: quelpoke.copy-paste.pro
+  pathPrefix: /romain
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

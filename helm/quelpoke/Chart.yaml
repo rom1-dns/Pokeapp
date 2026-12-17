@@ -1,0 +1,6 @@
+apiVersion: v2
+name: quelpoke
+description: Jeu Action ou Verite 4D (TP MICSI26 - INFAL122-198)
+type: application
+version: 0.1.0
+appVersion: "v3.3.0"
