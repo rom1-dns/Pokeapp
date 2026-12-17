@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: quelpoke
+  namespace: romain
+spec:
+  selector:
+    app: quelpoke
+  ports:
+    - port: 80
+      targetPort: 8080

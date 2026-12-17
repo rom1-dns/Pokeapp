@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quelpoke
+  namespace: romain
+  labels:
+    app: quelpoke
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: quelpoke
+  template:
+    metadata:
+      labels:
+        app: quelpoke
+    spec:
+      containers:
+        - name: quelpoke
+          # Remplacé automatiquement par le workflow (ou à la main, voir README)
+          image: IMAGE_A_REMPLACER
+          ports:
+            - containerPort: 8080
+          env:
+            - name: VERSION
+              value: VERSION_A_REMPLACER
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
