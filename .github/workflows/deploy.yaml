@@ -17,14 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GKE_CLUSTER: quelpoke-cluster
-  GKE_LOCATION: europe-west9
   GCP_PROJECT_ID: cs-poc-hpzdycpiqjyvinhrczvlwcn
   ARTIFACT_LOCATION: europe-west1
   ARTIFACT_REPO_ID: quelpoke-alice
   IMAGE_NAME: quelpoke-romain
-  # Cluster Kubernetes (voir "gcloud container clusters list")
-  GKE_CLUSTER: NOM_DU_CLUSTER
+  # Cluster Kubernetes
+  GKE_CLUSTER: quelpoke-cluster
   GKE_LOCATION: europe-west9
   K8S_NAMESPACE: romain
 
