@@ -150,6 +150,21 @@ kbd{display:inline-block;min-width:1.6rem;text-align:center;padding:.1rem .4rem;
 #toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,150%);z-index:50;padding:.7rem 1.2rem;border-radius:999px;background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;font-weight:700;box-shadow:0 10px 30px -10px #000;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:90vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
 footer{text-align:center;color:var(--mute);font-size:.78rem;padding:2.4rem 0}
+.badges{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;margin:.5rem 0}
+.bdg{display:flex;flex-direction:column;align-items:center;width:5.2rem;padding:.4rem .2rem;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:.7rem;text-align:center}
+.bdg b{font-size:1.6rem;line-height:1.25}
+.bdg small{color:var(--mute)}
+.bdg.lock{opacity:.4;filter:grayscale(1)}
+.bdg.new{border-color:var(--c2);animation:pulse .9s 3}
+@keyframes pulse{50%{transform:scale(1.15);box-shadow:0 0 24px var(--c2)}}
+.prog{height:9px;border-radius:9px;background:#8882;overflow:hidden;margin:.3rem auto .4rem;max-width:420px}
+.prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--c),var(--c2));transition:width .6s}
+.quiz{text-align:center}
+.quiz h3{margin-top:1.3rem}
+.pv .row{margin-top:1rem}
+.pv{text-align:center}
+.pv img.big{display:block;width:min(220px,60%);margin:0 auto;filter:drop-shadow(0 18px 16px #0008);animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+.pv .stat{text-align:left;max-width:460px;margin-left:auto;margin-right:auto}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:640px){nav form input{width:8rem}.icon .lbl{display:none}}
@@ -166,7 +181,7 @@ footer{text-align:center;color:var(--mute);font-size:.78rem;padding:2.4rem 0}
       <input type="text" name="name" value="{{ .Name }}" placeholder="Votre prénom" autocomplete="off" aria-label="Votre prénom">
       <button type="submit" class="go">Quel Pokémon es-tu ?</button>
     </form>
-    <button type="button" class="icon" id="bQuiz" title="Quiz (Q)">🎯 <span class="lbl">Quiz</span></button>
+    <button type="button" class="icon" id="bQuiz" title="Quiz (Q)">🎯 <span class="lbl">Quiz</span><span class="badge" id="quizCount" hidden>0</span></button>
     <button type="button" class="icon" id="bTeam" title="Mon équipe">👥 <span class="lbl">Équipe</span><span class="badge" id="teamCount">0</span></button>
     <button type="button" class="icon" id="bTheme" title="Thème clair ou sombre">☾</button>
     <button type="button" class="icon" id="bMotion" title="Animations 4D">4D</button>
@@ -356,7 +371,9 @@ var TRAINER = {{ .Name }};
   var shiny = false, animated = false, tab = "fiche", first = true;
   var favs = store.get("favs", []), team = store.get("team", []), hist = store.get("hist", []);
   var cmp = [], gen = 0, typeSet = null, typeKey = null, favOnly = false;
-  var score = 0, streak = 0, best = store.get("best", 0);
+  var score = 0, streak = 0, best = store.get("best", 0), totalOk = store.get("total", 0);
+  var earned = store.get("badges", []), previewNext = false, previewMode = false;
+  var BADGES = [[3,"🥉","Apprenti"],[5,"🥈","Dresseur"],[10,"🥇","Expert"],[15,"🎖️","As du Pokédex"],[25,"🏆","Champion"],[40,"💎","Maître Pokémon"],[60,"👑","Légende"],[100,"🌌","Dimension 4D"]];
   var motion = store.get("motion", true), theme = store.get("theme", "dark");
   var audio = new Audio(); audio.volume = 0.35;
 
@@ -366,6 +383,8 @@ var TRAINER = {{ .Name }};
     $("mtitle").textContent = title;
     var b = $("mbody");
     b.replaceChildren();
+    b.className = "";
+    previewMode = false;
     if (!dlg.open) dlg.showModal();
     return b;
   }
@@ -406,7 +425,7 @@ var TRAINER = {{ .Name }};
         if (mine === token) render(s, p);
       });
     }).catch(function () {
-      if (mine === token) $("genus").textContent = "Données indisponibles (PokéAPI injoignable)";
+      if (mine === token) { previewNext = false; $("genus").textContent = "Données indisponibles (PokéAPI injoignable)"; }
     });
   }
 
@@ -445,6 +464,60 @@ var TRAINER = {{ .Name }};
     renderFiche(); renderStats(); renderEvo();
     $("t-moves").dataset.id = "";
     if (tab === "moves") renderMoves();
+    if (previewNext) { previewNext = false; openPreview(); }
+  }
+
+  /* ---------- Aperçu depuis la liste (sans remonter la page) ---------- */
+  function openPreview() {
+    var s = cur.s, p = cur.p, b = modal("N°" + pad(s.id) + " · " + cur.name);
+    previewMode = true;
+    b.className = "pv";
+    var im = el("img", "big");
+    im.alt = cur.name; im.src = artURL(p.id, shiny, false);
+    b.appendChild(im);
+    var g = (s.genera || []).find(function (x) { return x.language.name === "fr"; });
+    b.appendChild(el("p", "muted", (g ? g.genus : "") + (s.is_legendary ? " · Légendaire" : s.is_mythical ? " · Fabuleux" : "")));
+    var ch = el("div", "chips");
+    cur.types.forEach(function (t) { ch.appendChild(chip(t)); });
+    b.appendChild(ch);
+    var d = lastFR(s.flavor_text_entries);
+    if (d) b.appendChild(el("p", "desc", d));
+    var v = statsOf(p), total = 0;
+    STATS.forEach(function (k, i) {
+      total += v[i];
+      var row = el("div", "stat"), bar = el("div", "bar"), fi = el("i");
+      row.appendChild(el("span", "muted", k[1])); row.appendChild(el("b", "", v[i]));
+      fi.style.width = Math.min(100, v[i] / 2) + "%";
+      bar.appendChild(fi); row.appendChild(bar); b.appendChild(row);
+    });
+    b.appendChild(el("p", "muted", "Total : " + total));
+    var m = defense(cur.types), weak = Object.keys(m).filter(function (k) { return m[k] > 1; });
+    if (weak.length) {
+      var wc = el("div", "chips");
+      weak.forEach(function (k) { wc.appendChild(chip(k, "×" + m[k])); });
+      b.appendChild(el("p", "muted", "Faiblesses")); b.appendChild(wc);
+    }
+    var r = el("div", "row");
+    var fav = btn("♥ Favori", function () { toggleFav(); openPreview(); });
+    var tm = btn("＋ Équipe", function () { toggleTeam(); openPreview(); });
+    fav.classList.toggle("on", favs.indexOf(s.id) >= 0);
+    tm.classList.toggle("on", team.some(function (x) { return x.id === p.id; }));
+    r.appendChild(btn("‹", function () { neighbor(-1); }));
+    r.appendChild(fav); r.appendChild(tm);
+    r.appendChild(btn("⇄ Comparer", addCompare));
+    r.appendChild(btn("Fiche complète ↑", function () { closeModal(); scrollTo({ top: 0, behavior: "smooth" }); }, "btn go"));
+    r.appendChild(btn("›", function () { neighbor(1); }));
+    b.appendChild(r);
+    b.appendChild(el("p", "muted", "← → pour parcourir la liste · Échap pour y revenir"));
+  }
+  function neighbor(d) {
+    var vis = Array.prototype.filter.call($("list").children, function (n) { return n.classList.contains("mon") && !n.hidden; });
+    if (!vis.length) return;
+    var i = vis.findIndex(function (n) { return Number(n.dataset.id) === species; });
+    var nx = vis[(i + d + vis.length) % vis.length];
+    nx.scrollIntoView({ block: "nearest" });
+    previewNext = true;
+    show(Number(nx.dataset.id));
   }
 
   function panel(box, title) {
@@ -735,6 +808,37 @@ var TRAINER = {{ .Name }};
     b.appendChild(el("p", "muted", "⚠ membres faibles à ce type · 🛡 membres qui le résistent ou y sont immunisés."));
     b.appendChild(el("p", "", weak.length ? "Point faible de l'équipe : " + weak.join(", ") + "." : "Aucune faiblesse partagée : équipe bien équilibrée !"));
   }
+  function scoreText() { return "Score " + score + " · Série " + streak + " 🔥 · Record " + best + " · Total " + totalOk; }
+  function badgeRow(fresh) {
+    var r = el("div", "badges");
+    BADGES.forEach(function (bd) {
+      var has = earned.indexOf(bd[0]) >= 0;
+      var d = el("div", "bdg" + (has ? "" : " lock") + (fresh === bd[0] ? " new" : ""));
+      d.title = bd[2] + " : " + bd[0] + " bonnes réponses d'affilée";
+      d.appendChild(el("b", "", has ? bd[1] : "🔒"));
+      d.appendChild(el("span", "", bd[2]));
+      d.appendChild(el("small", "", bd[0] + " d'affilée"));
+      r.appendChild(d);
+    });
+    return r;
+  }
+  function progress(box) {
+    box.replaceChildren();
+    var nb = BADGES.find(function (bd) { return bd[0] > streak; });
+    if (!nb) { box.appendChild(el("p", "", "🌌 Tous les paliers sont dépassés : vous êtes une légende !")); return; }
+    var prev = 0;
+    BADGES.forEach(function (bd) { if (bd[0] <= streak) prev = bd[0]; });
+    var left = nb[0] - streak, pg = el("div", "prog"), fi = el("i");
+    box.appendChild(el("p", "muted", "Encore " + left + " bonne" + (left > 1 ? "s réponses" : " réponse") + " d'affilée pour " + nb[1] + " " + nb[2] + (earned.indexOf(nb[0]) >= 0 ? " (déjà obtenu)" : "")));
+    fi.style.width = ((streak - prev) / (nb[0] - prev) * 100) + "%";
+    pg.appendChild(fi); box.appendChild(pg);
+  }
+  function updateQuizCount() { $("quizCount").textContent = earned.length; $("quizCount").hidden = !earned.length; }
+  function burst() {
+    if (!motion || still) return;
+    var pal = ["#ff5ec8", "#22d3ee", "#ffe45e", "#7c5cff", "#5effa0"];
+    for (var n = 0; n < 140; n++) confetti.push({ x: W / 2, y: H * 0.4, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 9 - 3, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, c: pal[n % pal.length] });
+  }
   function quiz() {
     if (all.length < 4) { toast("La liste des Pokémon est encore en chargement…"); return; }
     var pool = all.filter(function (m) { return !gen || (m.id >= GENS[gen - 1] && m.id < GENS[gen]); });
@@ -743,24 +847,41 @@ var TRAINER = {{ .Name }};
     while (opts.length < 4) { var o = pool[Math.floor(Math.random() * pool.length)]; if (opts.indexOf(o) < 0) opts.push(o); }
     opts.sort(function () { return Math.random() - 0.5; });
     var b = modal("Qui est ce Pokémon ?" + (gen ? "  · Gén. " + gen : ""));
-    b.classList.add("quiz");
-    var sc = el("p", "muted", "Score " + score + " · Série " + streak + " · Record " + best);
-    b.appendChild(sc);
+    b.className = "quiz";
+    var sc = el("p", "muted", scoreText()), pr = el("div");
+    b.appendChild(sc); progress(pr); b.appendChild(pr);
     var im = el("img", "sil");
     im.alt = "Pokémon mystère"; im.src = artURL(ans.id, false, false);
     b.appendChild(im);
     var g = el("div", "qopts"), done = false, row = el("div", "row");
-    var nx = btn("Suivant ➜", quiz, "btn go"), see = btn("Voir sa fiche", function () { closeModal(); show(ans.id); });
+    var nx = btn("Suivant ➜", quiz, "btn go"), see = btn("Voir sa fiche", function () { closeModal(); show(ans.id); scrollTo({ top: 0, behavior: "smooth" }); });
     nx.hidden = see.hidden = true;
+    var br = badgeRow();
     opts.forEach(function (o) {
       var bt = btn(o.name, function () {
         if (done) return;
         done = true;
         im.classList.remove("sil");
         g.querySelectorAll("button").forEach(function (x, i) { if (opts[i] === ans) x.classList.add("good"); });
-        if (o === ans) { score++; streak++; if (streak > best) { best = streak; store.set("best", best); } }
-        else { bt.classList.add("bad"); streak = 0; }
-        sc.textContent = (o === ans ? "Bravo ! " : "Raté, c'était " + ans.name + ". ") + "Score " + score + " · Série " + streak + " · Record " + best;
+        var fresh = 0, msg;
+        if (o === ans) {
+          score++; streak++; totalOk++;
+          store.set("total", totalOk);
+          if (streak > best) { best = streak; store.set("best", best); }
+          var nb = BADGES.find(function (bd) { return bd[0] === streak; });
+          if (nb && earned.indexOf(nb[0]) < 0) {
+            earned.push(nb[0]); store.set("badges", earned); updateQuizCount();
+            fresh = nb[0]; toast("🏅 Badge débloqué : " + nb[1] + " " + nb[2] + " !"); burst();
+          }
+          msg = ["Bravo ! ", "Excellent ! ", "Parfait ! ", "Incroyable ! "][Math.min(3, Math.floor(streak / 5))];
+        } else {
+          bt.classList.add("bad");
+          msg = (streak >= 3 ? "Série de " + streak + " terminée… " : "Raté ! ") + "C'était " + ans.name + ". ";
+          streak = 0;
+        }
+        sc.textContent = msg + scoreText();
+        progress(pr);
+        var nbr = badgeRow(fresh); br.replaceWith(nbr); br = nbr;
         nx.hidden = see.hidden = false;
         nx.focus();
       });
@@ -769,6 +890,8 @@ var TRAINER = {{ .Name }};
     b.appendChild(g);
     row.appendChild(see); row.appendChild(nx);
     b.appendChild(row);
+    b.appendChild(el("h3", "", "Badges de série (" + earned.length + "/" + BADGES.length + ")"));
+    b.appendChild(br);
   }
   function share() {
     var url = location.href.split("#")[0].split("?")[0] + "#" + species;
@@ -810,7 +933,11 @@ var TRAINER = {{ .Name }};
   $("bMotion").onclick = function () { motion = !motion; store.set("motion", motion); applyMotion(); };
 
   addEventListener("keydown", function (e) {
-    if (e.ctrlKey || e.metaKey || e.altKey || dlg.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (dlg.open) {
+      if (previewMode && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); neighbor(e.key === "ArrowLeft" ? -1 : 1); }
+      return;
+    }
     if (e.target.closest && e.target.closest("input,select,textarea")) { if (e.key === "Escape") e.target.blur(); return; }
     var k = e.key.toLowerCase();
     var map = { arrowleft: function () { step(-1); }, arrowright: function () { step(1); }, r: random, s: toggleShiny, a: toggleAnim, c: playCry, f: toggleFav, t: toggleTeam, q: quiz, "?": help,
@@ -893,12 +1020,12 @@ var TRAINER = {{ .Name }};
     all = res[0].results.map(function (r) {
       var id = idOf(r.url), name = names[id] || r.name;
       var b = el("button", "mon"), w = el("div", "mon-in");
-      b.type = "button"; b.title = name;
+      b.type = "button"; b.title = name; b.dataset.id = id;
       w.appendChild(sprite(id));
       w.appendChild(el("small", "", "N°" + pad(id)));
       w.appendChild(el("span", "", name));
       b.appendChild(w);
-      b.onclick = function () { show(id); scrollTo({ top: 0, behavior: "smooth" }); };
+      b.onclick = function () { previewNext = true; show(id); };
       frag.appendChild(b);
       return { id: id, node: b, name: name, search: norm(name + " " + r.name) };
     }).filter(function (m) { return m.id <= 100000; });
@@ -980,6 +1107,7 @@ var TRAINER = {{ .Name }};
   /* ---------- Démarrage ---------- */
   applyTheme();
   applyMotion();
+  updateQuizCount();
   if (still) drawOnce();
   if (TRAINER && motion && !still) {
     var palette = ["#ff5ec8", "#22d3ee", "#ffe45e", "#7c5cff", "#5effa0"];
