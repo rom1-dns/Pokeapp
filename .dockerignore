@@ -1,0 +1,3 @@
+.git
+*id_rsa*
+gha-creds-*.json

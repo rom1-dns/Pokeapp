@@ -21,7 +21,7 @@ env:
   GCP_PROJECT_ID: cs-poc-hpzdycpiqjyvinhrczvlwcn
   ARTIFACT_LOCATION: europe-west1
   ARTIFACT_REPO_ID: quelpoke-alice
-  IMAGE_NAME: quelpoke
+  IMAGE_NAME: quelpoke-romain
   # Port ouvert sur la VM (le pare-feu n'autorise que 8080 à 8085)
   APP_PORT: "8080"
   # Nom unique du conteneur (chez Raph : quelpoke-raph)
