@@ -249,7 +249,7 @@ footer{text-align:center;color:var(--mute);font-size:.76rem;padding:1.4rem 0 3re
     <kbd>V</kbd><span>Vérité</span><kbd>A</kbd><span>Action</span><kbd>D</kbd><span>Dilemme</span>
     <kbd>Entrée</kbd><span>Fait / joueur suivant</span><kbd>Échap</kbd><span>Fermer</span>
   </div>
-  <p class="muted" style="margin-top:1rem">En ligne : le salon synchronise tous les écrans via un service public gratuit. Les cartes ne traversent aucun compte. Gardez le code du salon entre vous.</p>
+  <p class="muted" style="margin-top:1rem">En ligne : la synchro passe par votre propre serveur (aucun service externe). Gardez le code du salon entre vous.</p>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -295,23 +295,21 @@ var FIRST = {{ .Name }};
   var myName="", online=false, isHost=false, room="", used={};
   var motion=store("motion"); if(motion===null)motion=true;
   var theme=store("theme")||"dark";
-  var me=Math.random().toString(36).slice(2,10), es=null, topic="";
+  var me=Math.random().toString(36).slice(2,10), es=null;
+  var BASE=location.pathname.replace(/[^/]*$/,"");
   var connecting=false, joined=false, retryTimer=0, failTimer=0;
 
-  /* ====== RÉSEAU (ntfy.sh, public & gratuit) ====== */
+  /* ====== RÉSEAU (relai sur votre propre serveur, SSE même-origine) ====== */
   function connect(){
-    topic="av4d-"+room;
-    try{es=new EventSource("https://ntfy.sh/"+encodeURIComponent(topic)+"/sse");}
-    catch(e){toast("Connexion impossible");return;}
+    try{es=new EventSource(BASE+"events?room="+encodeURIComponent(room));}
+    catch(e){return;}
     es.addEventListener("message",function(ev){
-      var d;try{d=JSON.parse(ev.data);}catch(e){return;}
-      if(d.event!=="message"||!d.message)return;
-      var m;try{m=JSON.parse(d.message);}catch(e){return;}
+      var m;try{m=JSON.parse(ev.data);}catch(e){return;}
       onMsg(m);
     });
     es.addEventListener("open",function(){ if(!isHost) pub({t:"hello"}); });
   }
-  function pub(m){ if(!online)return; m.from=me; fetch("https://ntfy.sh/"+encodeURIComponent(topic),{method:"POST",body:JSON.stringify(m)}).catch(function(){}); }
+  function pub(m){ if(!online)return; m.from=me; fetch(BASE+"send?room="+encodeURIComponent(room),{method:"POST",body:JSON.stringify(m),keepalive:true}).catch(function(){}); }
   function onMsg(m){
     if(m.from===me)return;
     if(m.t==="state"){ if(!isHost){ if(!joined){joined=true;connecting=false;clearJoinWatch();} G=m.s; render(); } }

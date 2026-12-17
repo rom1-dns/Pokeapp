@@ -1,110 +1,150 @@
 package main
 
 import (
-	"crypto/sha1"
 	"embed"
-	"encoding/binary"
-	"encoding/json"
 	"fmt"
 	"html/template"
+	"io"
 	"log"
 	"net/http"
 	"os"
+	"strings"
+	"sync"
 	"time"
 )
 
 //go:embed index.tmpl.html
-var indexTemplateFS embed.FS
+var tmplFS embed.FS
 
-type indexTemplateParams struct {
+var tmpl = template.Must(template.ParseFS(tmplFS, "index.tmpl.html"))
+
+// Données passées au template (compatibles avec l'ancienne version)
+type Params struct {
 	PokemonID   uint64
 	PokemonName string
 	Name        string
 	Version     string
 }
 
-// env return environment value or default if not exists
-func env(name string, def string) string {
-	if value := os.Getenv(name); value != "" {
-		return value
+func env(name, def string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
 	}
 	return def
 }
 
+// ---- Relai temps réel (salons en mémoire) ----
+type client struct{ ch chan []byte }
+
+type hub struct {
+	mu    sync.Mutex
+	rooms map[string]map[*client]bool
+}
+
+func newHub() *hub { return &hub{rooms: map[string]map[*client]bool{}} }
+
+func (h *hub) add(room string, c *client) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.rooms[room] == nil {
+		h.rooms[room] = map[*client]bool{}
+	}
+	h.rooms[room][c] = true
+}
+
+func (h *hub) remove(room string, c *client) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if m := h.rooms[room]; m != nil {
+		delete(m, c)
+		if len(m) == 0 {
+			delete(h.rooms, room)
+		}
+	}
+}
+
+func (h *hub) broadcast(room string, msg []byte) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for c := range h.rooms[room] {
+		select {
+		case c.ch <- msg:
+		default:
+		}
+	}
+}
+
+var rooms = newHub()
+
+func index(w http.ResponseWriter, r *http.Request) {
+	p := Params{Version: env("VERSION", "dev"), Name: r.URL.Query().Get("name")}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	tmpl.ExecuteTemplate(w, "index.tmpl.html", p)
+}
+
+// SSE : flux temps réel pour un salon
+func events(w http.ResponseWriter, r *http.Request) {
+	room := r.URL.Query().Get("room")
+	fl, ok := w.(http.Flusher)
+	if room == "" || !ok {
+		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.Header().Set("Cache-Control", "no-cache")
+	w.Header().Set("Connection", "keep-alive")
+	w.Header().Set("X-Accel-Buffering", "no")
+	c := &client{ch: make(chan []byte, 32)}
+	rooms.add(room, c)
+	defer rooms.remove(room, c)
+	fmt.Fprint(w, ": ok\n\n")
+	fl.Flush()
+	ping := time.NewTicker(15 * time.Second)
+	defer ping.Stop()
+	ctx := r.Context()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case msg := <-c.ch:
+			fmt.Fprintf(w, "data: %s\n\n", msg)
+			fl.Flush()
+		case <-ping.C:
+			fmt.Fprint(w, ": ping\n\n")
+			fl.Flush()
+		}
+	}
+}
+
+// POST : un client envoie un message au salon
+func send(w http.ResponseWriter, r *http.Request) {
+	room := r.URL.Query().Get("room")
+	if room == "" {
+		http.Error(w, "no room", http.StatusBadRequest)
+		return
+	}
+	body, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	rooms.broadcast(room, body)
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func main() {
-	addr := env("ADDR", "0.0.0.0")
-	port := env("PORT", "8080")
-	listen := fmt.Sprintf("%s:%s", addr, port)
-
-	log.Printf("starting quelpoke app on http://%s", listen)
-
+	listen := fmt.Sprintf("%s:%s", env("ADDR", "0.0.0.0"), env("PORT", "8080"))
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", index)
+	// Routage par suffixe : marche quel que soit le préfixe de chemin (/romain/…)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.Path
+		switch {
+		case strings.HasSuffix(p, "/events"):
+			events(w, r)
+		case strings.HasSuffix(p, "/send"):
+			send(w, r)
+		default:
+			index(w, r)
+		}
+	})
+	log.Printf("starting quelpoke app on http://%s", listen)
 	if err := http.ListenAndServe(listen, mux); err != nil {
 		log.Fatal("failed to listen and serve:", err)
 	}
-}
-
-// index renders the index template. It takes name in query parameters
-func index(w http.ResponseWriter, r *http.Request) {
-	start := time.Now()
-	name := r.URL.Query().Get("name")
-	tmpl, err := template.New("").ParseFS(indexTemplateFS, "*")
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		log.Println("[ERR] failed to parse embed fs:", err)
-		return
-	}
-
-	params := indexTemplateParams{
-		PokemonID: pokemonID(name, 151),
-		Name:      name,
-		Version:   env("VERSION", "dev"),
-	}
-	params.PokemonName, err = pokemonName(params.PokemonID)
-	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		log.Println("[ERR] failed to get pokemon name:", err)
-		return
-	}
-
-	if err := tmpl.ExecuteTemplate(w, "index.tmpl.html", params); err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		log.Println("[ERR] failed to execute index template:", err)
-		return
-	}
-
-	log.Printf("generated page in %s with pokemon id: %d for name: %s", time.Since(start).String(), params.PokemonID, params.Name)
-}
-
-// pokemonID computes the sha1 sum of the name and return
-// the modulo by m (m is the maximum pokemon id)
-func pokemonID(name string, m uint64) uint64 {
-	hasher := sha1.New()
-	hasher.Write([]byte(name))
-	return binary.BigEndian.Uint64(hasher.Sum(nil)) % m + 1
-}
-
-func pokemonName(id uint64) (string, error) {
-	req, err := http.NewRequest("GET", fmt.Sprintf("https://pokeapi.co/api/v2/pokemon/%d", id), nil)
-	if err != nil {
-		return "", err
-	}
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		return "", err
-	}
-
-	type pokemon struct {
-		Name string `json:"name"`
-	}
-
-	poke := new(pokemon)
-	err = json.NewDecoder(resp.Body).Decode(poke)
-	if err != nil {
-		return "", err
-	}
-
-	return poke.Name, nil
 }
