@@ -263,6 +263,22 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .tr-done{text-align:center}
 .tr-done h2{margin:.2rem 0;font-size:clamp(1.4rem,5vw,2rem)}
 .tr-note{font-size:.8rem;color:#aab1d8}
+/* carte diplôme (souvenir) */
+.tile.dip{grid-column:span 2;cursor:pointer;border:2px solid #ffd23f;color:#3a2600;background:linear-gradient(135deg,#d8981a,#fff1b0 25%,#e9b23a 50%,#fff6c8 75%,#c98a10);background-size:220% 220%;animation:gold 3s linear infinite;box-shadow:0 0 22px #ffd23f66;overflow:hidden;display:flex;align-items:center;gap:.6rem;padding:.5rem .7rem;text-align:left;contain-intrinsic-size:auto}
+.tile.dip:hover{transform:translateY(-4px)}
+.tile.dip::before{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.35;background:linear-gradient(115deg,transparent 25%,#ff7ad9 38%,#7affef 50%,#ffe97a 62%,transparent 75%);background-size:260% 260%;animation:holo 3s linear infinite}
+.tile.dip svg{width:54px;flex-shrink:0;filter:drop-shadow(0 3px 6px #8a5a0066)}
+.tile.dip .dp-t{display:flex;flex-direction:column;min-width:0;position:relative}
+.tile.dip .dp-t b{font-size:.62rem;letter-spacing:.14em;color:#6b4300}
+.tile.dip .dp-t strong{font-size:1rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#2a1a00}
+.tile.dip .dp-t em{font-style:normal;font-size:.68rem;color:#6b4300}
+.tile.dip .dp-new{position:absolute;top:6px;right:6px;background:#ff3d71;color:#fff;font-size:.6rem;font-weight:900;letter-spacing:.1em;padding:.12rem .5rem;border-radius:999px;box-shadow:0 2px 6px #0004}
+.tile.dip.arrive{animation:gold 3s linear infinite,dipIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes dipIn{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
+.dip-fly{position:fixed;z-index:80;width:120px;aspect-ratio:.716;border-radius:12px;pointer-events:none;background:linear-gradient(135deg,#d8981a,#fff1b0 25%,#e9b23a 50%,#fff6c8 75%,#c98a10);box-shadow:0 0 40px 10px #ffd23f99;display:grid;place-items:center;transition:transform 1.1s cubic-bezier(.5,-.3,.3,1),opacity 1.1s}
+.dip-fly svg{width:60%}
+.icon.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.35)}}
 /* collection complète */
 .cl-master{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 1rem;border-radius:16px;background:linear-gradient(120deg,#d8981a55,#fff1b02e,#e9b23a55);border:1px solid #ffd23f;color:#fff6c8}
 #fin{position:fixed;inset:0;z-index:70;overflow:hidden;background:#020106;color:#fff;display:none;touch-action:none}
@@ -1430,6 +1446,9 @@ var TRAINER = {{ .Name }};
   var col = store.get("col", {}), boosters = store.get("boosters", 0);
   /* échanges : cartes reçues / données (tenues par le serveur) → nombre réel = boosters + reçues − données */
   var recv = store.get("recv", {}), given = store.get("given", {}), tlog = store.get("tlog", []);
+  /* carte Diplôme : souvenir permanent de la collection complète (gardée même après un échange) */
+  var dipAt = store.get("master", 0) || store.get("finaleSeen", 0);
+  if (dipAt && !store.get("master", 0)) { store.set("master", dipAt); store.set("dipNew", 1); }
   function cnt(id) { var e = col[id]; return (e ? e[0] : 0) + (recv[id] || 0) - (given[id] || 0); }
   function has(id) { return cnt(id) > 0; }
   var bxTok = 0, bxTimers = [], bxCards = [], bxState = "", bxPk = null, bxHint = null, bxPending = null;
@@ -1943,10 +1962,14 @@ var TRAINER = {{ .Name }};
       f.appendChild(t);
       return { m: m, t: t, sp: sp, cnt: cnt, sh: sh };
     });
+    var dp = el("div", "tile dip"); dp.id = "clDip"; dp.hidden = true; dp.title = "Ma carte Diplôme";
+    dp.innerHTML = '<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M10 78 L4 22 L34 46 L60 8 L86 46 L116 22 L110 78 Z" fill="#ffc93c" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="74" width="100" height="13" rx="4" fill="#ffc93c" stroke="#8a5a00" stroke-width="4"/><circle cx="60" cy="52" r="9" fill="#ff3d71"/><circle cx="32" cy="60" r="6" fill="#3b9cff"/><circle cx="88" cy="60" r="6" fill="#3ddc84"/></svg><div class="dp-t"><b>CARTE DIPLÔME</b><strong id="clDipName"></strong><em id="clDipDate"></em></div><span class="dp-new" id="clDipNew" hidden>NOUVEAU</span>';
+    f.insertBefore(dp, f.firstChild);
     var empty = el("p", "cl-empty", "Aucune carte ici pour l'instant. Ouvrez des boosters !"); empty.id = "clEmpty"; empty.hidden = true;
     f.appendChild(empty);
     $("clGrid").appendChild(f);
     $("clGrid").addEventListener("click", function (e) {
+      if (e.target.closest(".tile.dip")) { SND.reveal(3); playFinale(false, true); if (FIN) FIN.backToCol = true; return; }
       var t = e.target.closest(".tile.own"); if (!t) return;
       SND.click(); closeCollection(); previewNext = true; show(+t.dataset.id);
     });
@@ -1968,6 +1991,18 @@ var TRAINER = {{ .Name }};
         (!q || String(id) === qn || (e && x.m.search.indexOf(q) >= 0));
       x.t.hidden = !ok; if (ok) shown++;
     });
+    var dp = $("clDip"), dShow = !!dipAt && (clFilter === "all" || clFilter === "own") && !g && (!q || "carte diplome maitre".indexOf(q) >= 0);
+    dp.hidden = !dShow;
+    if (dipAt) {
+      $("clDipName").textContent = finName();
+      $("clDipDate").textContent = "Maître du Pokédex · " + new Date(dipAt).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+      if (store.get("dipNew", 0) && dShow) {
+        store.set("dipNew", 0); $("clDipNew").hidden = false;
+        dp.classList.remove("arrive"); void dp.offsetWidth; dp.classList.add("arrive");
+        setTimeout(function () { SND.reveal(4); toast("🎓 Ta carte Diplôme a rejoint ta collection !"); }, 300);
+      }
+      if (dShow) shown++;
+    }
     $("clEmpty").hidden = shown > 0;
     var total = clTiles.length, pct = total ? Math.round(own / total * 1000) / 10 : 0;
     var h = $("clHead"); h.replaceChildren();
@@ -1980,6 +2015,7 @@ var TRAINER = {{ .Name }};
     RAR.forEach(function (r, i) { var c = el("span", "cl-stat", r.ico + " " + r.n + " : " + byR[i]); c.style.borderColor = r.col; stt.appendChild(c); });
     stt.appendChild(el("span", "cl-stat", "✦ Chromatiques : " + shin));
     stt.appendChild(el("span", "cl-stat", "🎴 Boosters ouverts : " + boosters));
+    if (dipAt) { var dc = el("span", "cl-stat", "🎓 Carte Diplôme"); dc.style.borderColor = "#ffd23f"; stt.appendChild(dc); }
     var sy = el("span", "cl-stat" + (syncState === "ok" ? " sync-ok" : syncState === "err" ? " sync-err" : ""), syncLabel()); stt.appendChild(sy);
     h.appendChild(stt);
     if (isComplete()) {
@@ -2073,10 +2109,12 @@ var TRAINER = {{ .Name }};
     if (lbl) lbl.textContent = syncCode ? "Synchronisée" : "Synchroniser";
     if (!$("cl").hidden && clBuilt) updateCollection();
   }
-  function snapshot() { return { col: col, boosters: boosters, badges: earned, best: best, total: totalOk }; }
+  function snapshot() { return { col: col, boosters: boosters, badges: earned, best: best, total: totalOk, master: dipAt, masterName: store.get("dipName", "") }; }
   function applySave(d) {
     if (!d || typeof d !== "object") return;
     if (d.col && typeof d.col === "object") col = d.col;
+    if (d.master > 0 && (!dipAt || d.master < dipAt)) { if (!dipAt) store.set("dipNew", 1); dipAt = d.master; store.set("master", dipAt); if (!store.get("finaleSeen", 0)) store.set("finaleSeen", dipAt); }
+    if (d.masterName && !store.get("dipName", "")) store.set("dipName", d.masterName);
     if (d.recv && typeof d.recv === "object") { recv = d.recv; store.set("recv", recv); }
     if (d.given && typeof d.given === "object") { given = d.given; store.set("given", given); }
     if (Array.isArray(d.log)) { tlog = d.log; store.set("tlog", tlog); setTimeout(tradeNews, 300); }
@@ -2669,7 +2707,7 @@ var TRAINER = {{ .Name }};
     FIN.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   addEventListener("resize", finResize);
-  function playFinale(preview) {
+  function playFinale(preview, direct) {
     if (FIN) return;
     if (dlg.open) closeModal();
     if (!$("bx").hidden) closeBooster();
@@ -2693,12 +2731,33 @@ var TRAINER = {{ .Name }};
     $("finStage").classList.remove("show"); $("finCount").classList.remove("show");
     $("finSkip").hidden = false; $("finPrev").hidden = !preview;
     finResize(); sfxCtx();
-    if (!motion || still) FIN.t0 -= T_TRO * 1000;
+    if (!motion || still || direct) FIN.t0 -= T_TRO * 1000;
     FIN.raf = requestAnimationFrame(finLoop);
+  }
+  /* la carte Diplôme s'envole vers le bouton Collection */
+  function dipFly() {
+    var c = el("div", "dip-fly"); c.innerHTML = '<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M10 78 L4 22 L34 46 L60 8 L86 46 L116 22 L110 78 Z" fill="#ffc93c" stroke="#8a5a00" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="74" width="100" height="13" rx="4" fill="#ffc93c" stroke="#8a5a00" stroke-width="4"/><circle cx="60" cy="52" r="9" fill="#ff3d71"/><circle cx="32" cy="60" r="6" fill="#3b9cff"/><circle cx="88" cy="60" r="6" fill="#3ddc84"/></svg>';
+    var W = innerWidth, H = innerHeight;
+    c.style.left = (W / 2 - 60) + "px"; c.style.top = (H / 2 - 84) + "px";
+    document.body.appendChild(c);
+    var t = $("bCol").getBoundingClientRect(), vis = t.width > 0 && t.bottom > 0 && t.top < H;
+    var tx = vis ? t.left + t.width / 2 - W / 2 : W / 2 - 40, ty = vis ? t.top + t.height / 2 - H / 2 : -H / 2 + 30;
+    tone(523.25, 0, 0.2, "triangle", 0.12); tone(783.99, 0.1, 0.25, "triangle", 0.12); hiss(0, 0.8, 1500, 7000, 0.12);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      c.style.transform = "translate(" + tx + "px," + ty + "px) scale(.15) rotate(540deg)"; c.style.opacity = ".2";
+    }); });
+    setTimeout(function () {
+      c.remove(); SND.reveal(3);
+      var b = $("bCol"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump");
+      toast("🎓 La carte Diplôme a rejoint ta collection ! (📚 Collection)");
+    }, 1150);
   }
   function finSkip() { if (FIN && !FIN.boomed) FIN.t0 = performance.now() - (T_BOOM - 0.05) * 1000; }
   function closeFinale() {
     if (!FIN) return;
+    if (FIN.newCard) setTimeout(dipFly, 120);
+    var backCol = FIN.backToCol;
+    setTimeout(function () { if (backCol && !FIN) openCollection(); }, 0);
     cancelAnimationFrame(FIN.raf);
     FIN.cx.clearRect(0, 0, FIN.W, FIN.H);
     FIN.imgs = FIN.sp = FIN.parts = null; FIN = null;
@@ -2720,6 +2779,7 @@ var TRAINER = {{ .Name }};
     var F = FIN, s = finStats();
     F.shown = true; $("finSkip").hidden = true;
     if (!F.preview && !store.get("finaleSeen", 0)) store.set("finaleSeen", Date.now());
+    if (!F.preview && !dipAt) { dipAt = store.get("finaleSeen", 0) || Date.now(); store.set("master", dipAt); store.set("dipNew", 1); F.newCard = true; syncSoon(); }
     var d = new Date(store.get("finaleSeen", 0) || Date.now());
     $("troNum").textContent = s.owned + "/" + s.total;
     $("troName").textContent = finName();
@@ -2900,7 +2960,7 @@ var TRAINER = {{ .Name }};
   $("finReplay").onclick = function () { var pv = FIN && FIN.preview; closeFinale(); playFinale(pv); };
   $("finDip").onclick = downloadDiploma;
   $("finShare").onclick = shareDiploma;
-  $("finNameIn").addEventListener("input", function () { var v = this.value.trim(); store.set("dipName", v); $("troName").textContent = v || TRAINER || "Dresseur"; });
+  $("finNameIn").addEventListener("input", function () { var v = this.value.trim(); store.set("dipName", v); $("troName").textContent = v || TRAINER || "Dresseur"; syncSoon(); });
   $("tro").addEventListener("pointermove", function (e) { tilt($("tro"), e); });
   $("tro").addEventListener("pointerleave", function () { untilt($("tro")); });
   document.addEventListener("gesturestart", function (e) { if (FIN) e.preventDefault(); });

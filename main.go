@@ -148,14 +148,16 @@ type tradeLog struct {
 }
 
 type saveData struct {
-	Col      map[string][3]int `json:"col"`
-	Boosters int               `json:"boosters"`
-	Badges   []int             `json:"badges"`
-	Best     int               `json:"best"`
-	Total    int               `json:"total"`
-	Recv     map[string]int    `json:"recv"`
-	Given    map[string]int    `json:"given"`
-	Log      []tradeLog        `json:"log"`
+	Col        map[string][3]int `json:"col"`
+	Boosters   int               `json:"boosters"`
+	Badges     []int             `json:"badges"`
+	Best       int               `json:"best"`
+	Total      int               `json:"total"`
+	Recv       map[string]int    `json:"recv"`
+	Given      map[string]int    `json:"given"`
+	Log        []tradeLog        `json:"log"`
+	Master     int64             `json:"master"`     // date de la collection complète (carte Diplôme)
+	MasterName string            `json:"masterName"` // nom inscrit sur le diplôme
 }
 
 var (
@@ -245,6 +247,12 @@ func mergeSave(list ...*saveData) *saveData {
 				logs[key] = true
 				out.Log = append(out.Log, l)
 			}
+		}
+		if s.Master > 0 && (out.Master == 0 || s.Master < out.Master) {
+			out.Master = s.Master // on garde la toute première date
+		}
+		if s.MasterName != "" {
+			out.MasterName = cleanName(s.MasterName)
 		}
 		if s.Boosters > out.Boosters {
 			out.Boosters = s.Boosters
