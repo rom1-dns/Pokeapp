@@ -1,6 +1,8 @@
 apiVersion: v2
 name: quelpoke
-description: Jeu Action ou Verite 4D (TP MICSI26 - INFAL122-198)
+description: Jeu Action ou Vérité 4D (TP MICSI26 - INFAL122-198)
 type: application
-version: 0.1.0
-appVersion: "v3.3.0"
+# version du chart (à incrémenter quand on modifie le chart lui-même)
+version: 0.2.0
+# version par défaut de l'application (surchargée par image.tag)
+appVersion: "v4.3.0"

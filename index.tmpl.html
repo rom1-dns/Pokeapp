@@ -181,6 +181,32 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 img{-webkit-user-drag:none;-webkit-touch-callout:none}
 button:focus:not(:focus-visible){outline:none}
 #toast:not(.show){visibility:hidden}
+/* mobile : pas de zoom au double-tap, pas de pincement dans le booster */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+#bx{touch-action:none;overscroll-behavior:none}
+#cl{overscroll-behavior:none}
+.cl-grid{touch-action:pan-y}
+.cd,.pk{-webkit-touch-callout:none}
+@media(max-width:640px){
+  .ov-bar{gap:.35rem;padding:.6rem .7rem}
+  .ov-bar .lbl{display:none}
+  .ov-title{font-size:1.05rem}
+  #bxInfo{order:9;width:100%;font-size:.75rem}
+  .ov-bar .btn,.ov-bar .icon{padding:.45rem .7rem}
+  .bx-foot{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+  .bx-foot .row .btn{font-size:.88rem}
+  .stk{width:min(300px,72vw)}
+  .bx-sum{font-size:.95rem}
+  .cl-head{gap:.6rem}
+}
+/* synchronisation */
+.sync p{margin:.45rem 0}
+.sync h3{margin-top:1.2rem}
+.sync-code{font:900 2rem/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.18em;text-align:center;padding:.7rem;border-radius:16px;background:var(--glass);border:1px solid var(--line);margin:.8rem 0;-webkit-user-select:all;user-select:all}
+.sync-qr{display:block;width:180px;height:180px;margin:.6rem auto;border-radius:14px;background:#fff;padding:6px}
+.sync-in{flex:1;min-width:10rem;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
+.cl-stat.sync-ok{border-color:#3ddc84}
+.cl-stat.sync-err{border-color:#ff5c7a}
 .bx-rar{filter:brightness(.7)}
 /* --- calques plein écran (booster, collection) --- */
 .ov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;color:#eef0ff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 26%,#070816f2),#04050ff7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:ovIn .25s both;overflow:hidden}
@@ -446,9 +472,9 @@ button:focus:not(:focus-visible){outline:none}
     <span class="muted" id="bxInfo"></span>
     <span class="sp"></span>
     <button type="button" class="btn" id="bxMute" title="Son">🔊</button>
-    <button type="button" class="btn" id="bxAll" title="Tout voir (A)" hidden>⏩ Tout voir</button>
-    <button type="button" class="btn" id="bxNew" title="Nouveau booster">🎴 Nouveau</button>
-    <button type="button" class="btn" id="bxCol">📚 Collection</button>
+    <button type="button" class="btn" id="bxAll" title="Tout voir (A)" hidden>⏩ <span class="lbl">Tout voir</span></button>
+    <button type="button" class="btn" id="bxNew" title="Nouveau booster">🎴 <span class="lbl">Nouveau</span></button>
+    <button type="button" class="btn" id="bxCol" title="Collection">📚 <span class="lbl">Collection</span></button>
     <button type="button" class="icon" id="bxClose" aria-label="Fermer">✕</button>
   </div>
   <div class="bx-stage" id="bxStage"></div>
@@ -460,7 +486,8 @@ button:focus:not(:focus-visible){outline:none}
   <div class="ov-bar">
     <span class="ov-title">📚 Ma collection</span>
     <span class="sp"></span>
-    <button type="button" class="btn go" id="clBooster">🎴 Ouvrir un booster</button>
+    <button type="button" class="btn" id="clSync" title="Synchroniser mes appareils">☁️ <span class="lbl">Synchroniser</span></button>
+    <button type="button" class="btn go" id="clBooster" title="Ouvrir un booster">🎴 <span class="lbl">Ouvrir un booster</span></button>
     <button type="button" class="icon" id="clClose" aria-label="Fermer">✕</button>
   </div>
   <div class="cl-head" id="clHead"></div>
@@ -1084,11 +1111,11 @@ var TRAINER = {{ .Name }};
         var fresh = 0, msg;
         if (o === ans) {
           score++; streak++; totalOk++;
-          store.set("total", totalOk);
+          store.set("total", totalOk); syncSoon();
           if (streak > best) { best = streak; store.set("best", best); }
           var nb = BADGES.find(function (bd) { return bd[0] === streak; });
           if (nb && earned.indexOf(nb[0]) < 0) {
-            earned.push(nb[0]); store.set("badges", earned); updateQuizCount();
+            earned.push(nb[0]); store.set("badges", earned); updateQuizCount(); syncSoon();
             fresh = nb[0]; toast("🏅 Badge débloqué : " + nb[1] + " " + nb[2] + " !"); burst();
           }
           msg = ["Bravo ! ", "Excellent ! ", "Parfait ! ", "Incroyable ! "][Math.min(3, Math.floor(streak / 5))];
@@ -1409,7 +1436,7 @@ var TRAINER = {{ .Name }};
     });
     boosters++;
     store.set("col", col); store.set("boosters", boosters);
-    updateColBadge();
+    updateColBadge(); syncSoon();
   }
 
   /* ---- écran booster : glisser pour découper, une carte à la fois ---- */
@@ -1737,6 +1764,7 @@ var TRAINER = {{ .Name }};
     $("cl").hidden = false; lockScroll();
     if (!clBuilt) buildCollection();
     updateCollection();
+    if (syncCode) syncNow(true);
   }
   function closeCollection() { $("cl").hidden = true; unlockScroll(); }
   function buildCollection() {
@@ -1788,6 +1816,7 @@ var TRAINER = {{ .Name }};
     RAR.forEach(function (r, i) { var c = el("span", "cl-stat", r.ico + " " + r.n + " : " + byR[i]); c.style.borderColor = r.col; stt.appendChild(c); });
     stt.appendChild(el("span", "cl-stat", "✦ Chromatiques : " + shin));
     stt.appendChild(el("span", "cl-stat", "🎴 Boosters ouverts : " + boosters));
+    var sy = el("span", "cl-stat" + (syncState === "ok" ? " sync-ok" : syncState === "err" ? " sync-err" : ""), syncLabel()); stt.appendChild(sy);
     h.appendChild(stt);
   }
 
@@ -1828,6 +1857,140 @@ var TRAINER = {{ .Name }};
     else if (bxOpen && e.key.toLowerCase() === "a") { e.preventDefault(); revealAll(); }
   }, true);
   applyMute(); updateColBadge();
+
+  /* =================== SYNCHRONISATION ENTRE APPAREILS =================== */
+  /* La collection est enregistrée sur votre serveur, rattachée à un code de 8 caractères. */
+  var BASE = location.pathname.replace(/[^/]*$/, "");
+  var syncCode = store.get("sync", ""), lastSync = store.get("syncAt", 0), syncState = syncCode ? "ok" : "off";
+  var syncTimer = 0, syncBusy = false, syncAgain = false, syncPending = false, lastPull = 0;
+  function genCode() {
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", o = "", r = new Uint32Array(8);
+    (window.crypto || window.msCrypto).getRandomValues(r);
+    for (var i = 0; i < 8; i++) o += a[r[i] % a.length];
+    return o;
+  }
+  function fmtCode(c) { return c.slice(0, 4) + "-" + c.slice(4); }
+  function cleanCode(v) { return String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); }
+  function ago(t) {
+    var s = Math.round((Date.now() - t) / 1000);
+    if (s < 60) return "à l'instant";
+    if (s < 3600) return "il y a " + Math.round(s / 60) + " min";
+    if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
+    return "il y a " + Math.round(s / 86400) + " j";
+  }
+  function syncLabel() {
+    if (!syncCode) return "☁️ Non synchronisée";
+    if (syncState === "busy") return "☁️ Synchro…";
+    if (syncState === "err") return "⚠️ Synchro impossible";
+    return "☁️ Synchronisée " + (lastSync ? ago(lastSync) : "");
+  }
+  function setSyncState(st) {
+    syncState = st;
+    var lbl = $("clSync").querySelector(".lbl");
+    if (lbl) lbl.textContent = syncCode ? "Synchronisée" : "Synchroniser";
+    if (!$("cl").hidden && clBuilt) updateCollection();
+  }
+  function snapshot() { return { col: col, boosters: boosters, badges: earned, best: best, total: totalOk }; }
+  function applySave(d) {
+    if (!d || typeof d !== "object") return;
+    if (d.col && typeof d.col === "object") col = d.col;
+    boosters = Math.max(boosters, d.boosters || 0);
+    if (Array.isArray(d.badges)) earned = d.badges.slice();
+    best = Math.max(best, d.best || 0);
+    totalOk = Math.max(totalOk, d.total || 0);
+    store.set("col", col); store.set("boosters", boosters); store.set("badges", earned);
+    store.set("best", best); store.set("total", totalOk);
+    updateColBadge(); updateQuizCount();
+  }
+  function syncNow(silent) {
+    if (!syncCode) return Promise.resolve(false);
+    if (syncBusy) { syncAgain = true; return Promise.resolve(true); }
+    syncBusy = true; syncPending = false; clearTimeout(syncTimer);
+    setSyncState("busy");
+    return fetch(BASE + "save?code=" + syncCode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(snapshot()), cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        applySave(d); lastSync = Date.now(); store.set("syncAt", lastSync);
+        syncBusy = false; setSyncState("ok");
+        if (!silent) toast("☁️ Collection synchronisée");
+        if (syncAgain) { syncAgain = false; syncSoon(); }
+        return true;
+      })
+      .catch(function () {
+        syncBusy = false; setSyncState("err");
+        if (!silent) toast("Synchronisation impossible (serveur injoignable)");
+        if (syncAgain) { syncAgain = false; syncSoon(); }
+        return false;
+      });
+  }
+  function syncSoon() {
+    if (!syncCode) return;
+    syncPending = true; clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () { syncNow(true); }, 1500);
+  }
+  function linkCode(raw) {
+    var c = cleanCode(raw);
+    if (c.length !== 8) { toast("Le code fait 8 caractères"); return Promise.resolve(false); }
+    return fetch(BASE + "save?code=" + c, { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) { toast("Code inconnu : vérifie-le sur ton autre appareil"); return false; }
+      if (!r.ok) throw new Error(r.status);
+      syncCode = c; store.set("sync", c);
+      return syncNow(true).then(function (ok) { if (ok) toast("☁️ Appareil relié : collection récupérée !"); return ok; });
+    }).catch(function () { toast("Serveur de synchro injoignable"); return false; });
+  }
+  function openSync() {
+    var b = modal("☁️ Synchroniser mes appareils");
+    b.className = "sync";
+    if (syncCode) {
+      var url = location.origin + location.pathname + "#sync=" + syncCode;
+      b.appendChild(el("p", "", "Cet appareil est relié. Ta collection, tes boosters et tes badges sont sauvegardés sur le serveur."));
+      b.appendChild(el("div", "sync-code", fmtCode(syncCode)));
+      var qr = el("img", "sync-qr"); qr.alt = "QR code de synchronisation";
+      qr.onerror = function () { qr.remove(); };
+      qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=" + encodeURIComponent(url);
+      b.appendChild(qr);
+      b.appendChild(el("p", "muted", "Sur ton autre appareil : scanne ce QR code, ou ouvre Collection → ☁️ et entre ce code."));
+      var row = el("div", "row");
+      row.appendChild(btn("🔄 Synchroniser maintenant", function () { syncNow(false).then(function () { if (dlg.open) openSync(); }); }, "btn go"));
+      row.appendChild(btn("📋 Copier le lien", function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast("🔗 Lien copié"); }, function () { toast(url); });
+        else toast(url);
+      }));
+      row.appendChild(btn("Délier cet appareil", function () { syncCode = ""; store.set("sync", ""); setSyncState("off"); openSync(); }));
+      b.appendChild(row);
+      b.appendChild(el("p", "muted", lastSync ? "Dernière synchro : " + ago(lastSync) : "Pas encore synchronisé"));
+    } else {
+      b.appendChild(el("p", "", "Pour retrouver tes cartes sur ton téléphone et ton PC, relie tes appareils avec un code."));
+      var r1 = el("div", "row");
+      r1.appendChild(btn("✨ Créer mon code", function () { syncCode = genCode(); store.set("sync", syncCode); syncNow(false).then(function () { openSync(); }); }, "btn go"));
+      b.appendChild(r1);
+      b.appendChild(el("h3", "", "J'ai déjà un code"));
+      var r2 = el("div", "row"), inp = document.createElement("input");
+      inp.className = "sync-in"; inp.placeholder = "XXXX-XXXX"; inp.maxLength = 9; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Code de synchro");
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+      var go = btn("Relier", function () { linkCode(inp.value).then(function (ok) { if (ok) openSync(); }); });
+      r2.appendChild(inp); r2.appendChild(go);
+      b.appendChild(r2);
+      b.appendChild(el("p", "muted", "Tes cartes actuelles sont conservées : elles s'ajoutent à celles du code."));
+    }
+  }
+  $("clSync").onclick = openSync;
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && syncCode && Date.now() - lastPull > 15000) { lastPull = Date.now(); syncNow(true); }
+  });
+  addEventListener("pagehide", function () {
+    if (syncCode && syncPending && navigator.sendBeacon) {
+      navigator.sendBeacon(BASE + "save?code=" + syncCode, new Blob([JSON.stringify(snapshot())], { type: "application/json" }));
+    }
+  });
+  addEventListener("hashchange", function () {
+    var m = location.hash.match(/sync=([A-Za-z0-9-]+)/);
+    if (m) { linkCode(m[1]); try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
+  });
+  /* pas de pincement-zoom (iOS) ni de double-tap dans les écrans plein écran */
+  document.addEventListener("gesturestart", function (e) { if (!$("bx").hidden || !$("cl").hidden) e.preventDefault(); });
+  $("bx").addEventListener("dblclick", function (e) { e.preventDefault(); });
+  setSyncState(syncState);
 
   /* ---------- Carte 3D ---------- */
   var card = $("card");
@@ -1919,6 +2082,9 @@ var TRAINER = {{ .Name }};
   if (TRAINER) { $("art").src = artURL(startId, false, false); $("num").textContent = "N°" + pad(startId); show(startId); }
   else if (h >= 1 && h <= MAX) show(h);
   else species = 0;   /* page d'accueil : aucun Pokémon sélectionné */
+  var sm = location.hash.match(/sync=([A-Za-z0-9-]+)/);
+  if (sm) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} linkCode(sm[1]); }
+  else if (syncCode) syncNow(true);
 })();
 </script>
 </body>

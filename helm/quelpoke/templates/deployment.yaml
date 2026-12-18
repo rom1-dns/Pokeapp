@@ -6,6 +6,12 @@ metadata:
     app: {{ .Values.name }}
 spec:
   replicas: {{ .Values.replicaCount }}
+  # le disque ne peut être monté que par un pod à la fois : on arrête l'ancien avant de lancer le nouveau
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
   selector:
     matchLabels:
       app: {{ .Values.name }}
@@ -23,6 +29,11 @@ spec:
           env:
             - name: VERSION
               value: "{{ .Values.image.tag | default .Chart.AppVersion }}"
+            - name: DATA_DIR
+              value: {{ .Values.persistence.mountPath | quote }}
+          volumeMounts:
+            - name: data
+              mountPath: {{ .Values.persistence.mountPath }}
           readinessProbe:
             httpGet:
               path: /
@@ -37,3 +48,11 @@ spec:
             periodSeconds: 15
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: data
+          {{- if .Values.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.name }}-data
+          {{- else }}
+          emptyDir: {}
+          {{- end }}

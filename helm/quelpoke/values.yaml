@@ -1,18 +1,27 @@
+# Nom des ressources (Deployment, Service, HTTPRoute). Doit rester cohérent.
 name: quelpoke
+
 replicaCount: 1
+
 image:
   repository: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke-romain
-  tag: ""            # vide = appVersion du Chart ; sinon --set image.tag=vX.Y.Z
+  # Laisser vide pour utiliser appVersion du Chart ; sinon surcharger avec --set image.tag=vX.Y.Z
+  tag: ""
   pullPolicy: IfNotPresent
+
 containerPort: 8080
+
 service:
   port: 80
   targetPort: 8080
+
+# Exposition via la Gateway du cours
 route:
   gatewayName: external-http-gateway
   gatewayNamespace: infra
   hostname: quelpoke.copy-paste.pro
   pathPrefix: /romain
+
 resources:
   requests:
     cpu: 50m
@@ -20,3 +29,10 @@ resources:
   limits:
     cpu: 250m
     memory: 128Mi
+
+# Disque pour les sauvegardes de collection (sinon elles sont perdues à chaque déploiement)
+persistence:
+  enabled: true
+  size: 1Gi
+  storageClass: ""      # vide = classe de stockage par défaut du cluster
+  mountPath: /data

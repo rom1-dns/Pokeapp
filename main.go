@@ -2,12 +2,16 @@ package main
 
 import (
 	"embed"
+	"encoding/json"
 	"fmt"
 	"html/template"
 	"io"
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -128,6 +132,127 @@ func send(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+// ---- Sauvegarde des collections (un fichier JSON par code de synchro) ----
+type saveData struct {
+	Col      map[string][3]int `json:"col"`
+	Boosters int               `json:"boosters"`
+	Badges   []int             `json:"badges"`
+	Best     int               `json:"best"`
+	Total    int               `json:"total"`
+}
+
+var (
+	saveMu sync.Mutex
+	codeRe = regexp.MustCompile(`^[A-Z0-9]{8}$`)
+)
+
+func dataDir() string { return env("DATA_DIR", "./data") }
+
+func loadSave(code string) (*saveData, error) {
+	b, err := os.ReadFile(filepath.Join(dataDir(), code+".json"))
+	if err != nil {
+		return nil, err
+	}
+	var s saveData
+	if err := json.Unmarshal(b, &s); err != nil {
+		return nil, err
+	}
+	return &s, nil
+}
+
+func writeSave(code string, s *saveData) error {
+	if err := os.MkdirAll(dataDir(), 0o755); err != nil {
+		return err
+	}
+	b, err := json.Marshal(s)
+	if err != nil {
+		return err
+	}
+	tmp := filepath.Join(dataDir(), code+".json.tmp")
+	if err := os.WriteFile(tmp, b, 0o644); err != nil {
+		return err
+	}
+	return os.Rename(tmp, filepath.Join(dataDir(), code+".json"))
+}
+
+// Fusion : une collection ne fait que grandir, on garde le maximum de chaque valeur.
+func mergeSave(list ...*saveData) *saveData {
+	out := &saveData{Col: map[string][3]int{}, Badges: []int{}}
+	seen := map[int]bool{}
+	for _, s := range list {
+		if s == nil {
+			continue
+		}
+		for k, v := range s.Col {
+			o := out.Col[k]
+			for i := 0; i < 3; i++ {
+				if v[i] > o[i] {
+					o[i] = v[i]
+				}
+			}
+			out.Col[k] = o
+		}
+		if s.Boosters > out.Boosters {
+			out.Boosters = s.Boosters
+		}
+		if s.Best > out.Best {
+			out.Best = s.Best
+		}
+		if s.Total > out.Total {
+			out.Total = s.Total
+		}
+		for _, x := range s.Badges {
+			if !seen[x] {
+				seen[x] = true
+				out.Badges = append(out.Badges, x)
+			}
+		}
+	}
+	sort.Ints(out.Badges)
+	return out
+}
+
+// GET : lire une sauvegarde · POST : fusionner et renvoyer le résultat
+func save(w http.ResponseWriter, r *http.Request) {
+	code := strings.ToUpper(r.URL.Query().Get("code"))
+	if !codeRe.MatchString(code) {
+		http.Error(w, "bad code", http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	saveMu.Lock()
+	defer saveMu.Unlock()
+	cur, err := loadSave(code)
+	switch r.Method {
+	case http.MethodGet:
+		if err != nil {
+			http.Error(w, "not found", http.StatusNotFound)
+			return
+		}
+		json.NewEncoder(w).Encode(cur)
+	case http.MethodPost:
+		var in saveData
+		if err := json.NewDecoder(io.LimitReader(r.Body, 512<<10)).Decode(&in); err != nil {
+			http.Error(w, "bad json", http.StatusBadRequest)
+			return
+		}
+		if len(in.Col) > 5000 {
+			http.Error(w, "too big", http.StatusRequestEntityTooLarge)
+			return
+		}
+		m := mergeSave(cur, &in)
+		if err := writeSave(code, m); err != nil {
+			log.Println("save:", err)
+			http.Error(w, "storage error", http.StatusInternalServerError)
+			return
+		}
+		json.NewEncoder(w).Encode(m)
+	default:
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+	}
+}
+
 func main() {
 	listen := fmt.Sprintf("%s:%s", env("ADDR", "0.0.0.0"), env("PORT", "8080"))
 	mux := http.NewServeMux()
@@ -139,6 +264,8 @@ func main() {
 			events(w, r)
 		case strings.HasSuffix(p, "/send"):
 			send(w, r)
+		case strings.HasSuffix(p, "/save"):
+			save(w, r)
 		default:
 			index(w, r)
 		}
