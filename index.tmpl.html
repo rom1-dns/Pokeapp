@@ -207,6 +207,47 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .sync-in{flex:1;min-width:10rem;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
 .cl-stat.sync-ok{border-color:#3ddc84}
 .cl-stat.sync-err{border-color:#ff5c7a}
+/* collection complète */
+.cl-master{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 1rem;border-radius:16px;background:linear-gradient(120deg,#d8981a55,#fff1b02e,#e9b23a55);border:1px solid #ffd23f;color:#fff6c8}
+#fin{position:fixed;inset:0;z-index:70;overflow:hidden;background:#020106;color:#fff;display:none;touch-action:none}
+#fin.on{display:block;animation:ovIn .6s both}
+#fin.quake{animation:quake .6s}
+#finCv{position:absolute;inset:0;width:100%;height:100%}
+.fin-count{position:absolute;left:0;right:0;top:9%;text-align:center;font-weight:900;font-size:clamp(3rem,11vw,6.5rem);line-height:1;opacity:0;transition:opacity .6s;pointer-events:none;z-index:2}
+.fin-count span{background:linear-gradient(90deg,#fff6c8,#ffd23f,#ffffff,#ffd23f,#fff6c8);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite;font-variant-numeric:tabular-nums}
+.fin-count small{display:block;margin-top:.6rem;font-size:clamp(.7rem,2.2vw,.95rem);letter-spacing:.45em;color:#ffe9a8;font-weight:700}
+.fin-count.show{opacity:1}
+.fin-skip{position:absolute;right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));z-index:3;background:#ffffff1a!important;border:1px solid #ffffff33!important;color:#fff!important}
+.fin-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:1rem;z-index:2;opacity:0;pointer-events:none;transition:opacity .8s;overflow-y:auto}
+.fin-stage.show{opacity:1;pointer-events:auto}
+.fin-title{font-size:clamp(1.5rem,5.5vw,2.8rem);font-weight:900;text-align:center;letter-spacing:.06em;color:#fff;text-shadow:0 0 26px #ffd23f,0 4px 0 #0006}
+.tro{position:relative;width:min(310px,72vw);aspect-ratio:.716;perspective:1200px;flex-shrink:0}
+.fin-stage.show .tro{animation:troIn 1.2s cubic-bezier(.2,1.25,.3,1) both}
+@keyframes troIn{0%{transform:scale(.15) rotateY(720deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotateY(0)}}
+.tro-rays{position:absolute;left:50%;top:50%;width:330%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,#ffd23f00 0 7deg,#ffd23f8c 7deg 11deg);-webkit-mask:radial-gradient(circle,#000 14%,transparent 60%);mask:radial-gradient(circle,#000 14%,transparent 60%);animation:raysT 14s linear infinite}
+@keyframes raysT{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.tro-in{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.tro.tilting .tro-in{transition:transform .08s linear}
+.tro-face{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:linear-gradient(135deg,#d8981a,#fff1b0 25%,#e9b23a 50%,#fff6c8 75%,#c98a10);background-size:220% 220%;animation:gold 3s linear infinite;box-shadow:0 0 60px 12px #ffd23f80,0 30px 60px -20px #000}
+.tro-face::before{content:"";position:absolute;inset:9px;border-radius:13px;background:radial-gradient(circle at 50% 28%,#55309a,#1b0d45 72%)}
+.tro-body{position:absolute;inset:9px;display:flex;flex-direction:column}
+.tro-top{display:flex;justify-content:space-between;padding:.7rem .85rem 0;font-size:.68rem;font-weight:800;letter-spacing:.16em;color:#ffe9a8}
+.tro-crown{display:block;width:44%;margin:.9rem auto .2rem;filter:drop-shadow(0 6px 14px #ffd23f99);animation:crownF 3s ease-in-out infinite}
+@keyframes crownF{50%{transform:translateY(-6px)}}
+.tro-rank{text-align:center;font-weight:900;letter-spacing:.2em;font-size:clamp(.72rem,2.4vw,.9rem);color:#ffd23f}
+.tro-name{text-align:center;font-weight:900;font-size:clamp(1.4rem,5.4vw,2rem);color:#fff;margin:.15rem .6rem .6rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 18px #ffd23f88}
+.tro-stats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin:0 .8rem}
+.tro-stats div{background:#ffffff12;border:1px solid #ffd23f44;border-radius:10px;padding:.3rem;text-align:center;color:#fff}
+.tro-stats b{display:block;font-size:1rem;color:#ffe9a8}
+.tro-stats small{font-size:.6rem;letter-spacing:.05em;color:#d6c8ff}
+.tro-date{text-align:center;font-size:.66rem;color:#d6c8ff;margin-top:auto;padding-bottom:.8rem}
+.tro-prev{position:absolute;top:1rem;left:-2.4rem;transform:rotate(-35deg);background:#ff3d71;color:#fff;font-weight:900;font-size:.68rem;letter-spacing:.2em;padding:.2rem 2.8rem;z-index:3}
+.tro-holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;background:linear-gradient(115deg,transparent 22%,#ff7ad9 36%,#7affef 50%,#ffe97a 64%,transparent 78%);background-size:260% 260%;animation:holo 3s linear infinite;z-index:2}
+.tro-gloss{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,40%) var(--gy,20%),#ffffff55,transparent 40%);mix-blend-mode:soft-light;z-index:2}
+.fin-name{display:flex;align-items:center;gap:.5rem;color:#ffe9a8;font-size:.85rem;flex-wrap:wrap;justify-content:center}
+.fin-name input{background:#ffffff14;border:1px solid #ffd23f66;color:#fff;border-radius:999px;padding:.45rem .9rem;width:12rem;text-align:center;font-weight:700}
+.fin-actions{justify-content:center}
+.fin-actions .btn{background:#ffffff14;border-color:#ffffff33;color:#fff}
 .bx-rar{filter:brightness(.7)}
 /* --- calques plein écran (booster, collection) --- */
 .ov{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;color:#eef0ff;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 26%,#070816f2),#04050ff7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:ovIn .25s both;overflow:hidden}
@@ -500,6 +541,32 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <button type="button" data-f="shiny">✦ Chromatiques</button>
   </div>
   <div class="cl-grid" id="clGrid"></div>
+</div>
+<div id="fin" aria-hidden="true">
+  <canvas id="finCv"></canvas>
+  <div class="fin-count" id="finCount"><span id="finNum">0</span><small>POKÉMON ATTRAPÉS</small></div>
+  <button type="button" class="btn fin-skip" id="finSkip">Passer ⏭</button>
+  <div class="fin-stage" id="finStage">
+    <div class="fin-title">COLLECTION COMPLÈTE !</div>
+    <div class="tro" id="tro">
+      <div class="tro-rays"></div>
+      <div class="tro-in"><div class="tro-face"><div class="tro-body">
+        <div class="tro-top"><span>POKÉDEX 4D</span><span id="troNum"></span></div>
+        <svg class="tro-crown" viewBox="0 0 120 92" aria-hidden="true"><defs><linearGradient id="troGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#b77a0a"/></linearGradient></defs><path d="M10 78 L4 22 L34 46 L60 8 L86 46 L116 22 L110 78 Z" fill="url(#troGold)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="74" width="100" height="13" rx="4" fill="url(#troGold)" stroke="#8a5a00" stroke-width="3"/><circle cx="60" cy="52" r="9" fill="#ff3d71" stroke="#fff" stroke-width="2"/><circle cx="32" cy="60" r="6" fill="#3b9cff" stroke="#fff" stroke-width="2"/><circle cx="88" cy="60" r="6" fill="#3ddc84" stroke="#fff" stroke-width="2"/><circle cx="4" cy="22" r="5" fill="#fff6c8"/><circle cx="60" cy="8" r="6" fill="#fff6c8"/><circle cx="116" cy="22" r="5" fill="#fff6c8"/></svg>
+        <div class="tro-rank">MAÎTRE DU POKÉDEX</div>
+        <div class="tro-name" id="troName">Dresseur</div>
+        <div class="tro-stats" id="troStats"></div>
+        <div class="tro-date" id="troDate"></div>
+      </div><div class="tro-prev" id="finPrev" hidden>APERÇU</div><div class="tro-holo"></div><div class="tro-gloss"></div></div></div>
+    </div>
+    <label class="fin-name">Nom sur le diplôme <input id="finNameIn" maxlength="22" autocomplete="off"></label>
+    <div class="row fin-actions">
+      <button type="button" class="btn go" id="finDip">🎓 Télécharger mon diplôme</button>
+      <button type="button" class="btn" id="finShare">📤 Partager</button>
+      <button type="button" class="btn" id="finReplay">🔁 Revoir</button>
+      <button type="button" class="btn" id="finClose">Fermer</button>
+    </div>
+  </div>
 </div>
 <dialog id="modal">
   <div class="mhead"><h2 id="mtitle"></h2><button type="button" class="icon" id="mclose" aria-label="Fermer">✕</button></div>
@@ -1400,7 +1467,7 @@ var TRAINER = {{ .Name }};
     return "Pokémon n°" + id;
   }
   function ownedCount() { return Object.keys(col).length; }
-  function updateColBadge() { var n = ownedCount(); $("colCount").textContent = n; $("colCount").hidden = !n; }
+  function updateColBadge() { var n = ownedCount(); $("colCount").textContent = (all.length >= 10 && n >= all.length) ? "👑" : n; $("colCount").hidden = !n; }
   function rollRarity(min) {
     var pool = []; for (var i = min; i < RAR.length; i++) pool.push(i);
     var tot = pool.reduce(function (s, i) { return s + RAR[i].w; }, 0), x = Math.random() * tot;
@@ -1428,6 +1495,7 @@ var TRAINER = {{ .Name }};
     return cards;
   }
   function commitCards(cards) {
+    var before = ownedCount();
     cards.forEach(function (c) {
       var e = col[c.id];
       c.isNew = !e;
@@ -1437,12 +1505,13 @@ var TRAINER = {{ .Name }};
     boosters++;
     store.set("col", col); store.set("boosters", boosters);
     updateColBadge(); syncSoon();
+    noteProgress(before, ownedCount());
   }
 
   /* ---- écran booster : glisser pour découper, une carte à la fois ---- */
   var cutRaf = 0, bxCur = 0, bxStack = null, bxZoom = null, bxDots = null;
   function lockScroll() { document.documentElement.style.overflow = "hidden"; }
-  function unlockScroll() { if ($("bx").hidden && $("cl").hidden) document.documentElement.style.overflow = ""; }
+  function unlockScroll() { if ($("bx").hidden && $("cl").hidden && !FIN) document.documentElement.style.overflow = ""; }
   function later(fn, ms) { var t = setTimeout(fn, ms); bxTimers.push(t); return t; }
   function clearBx() {
     bxTimers.forEach(clearTimeout); bxTimers = []; bxTok++;
@@ -1725,6 +1794,7 @@ var TRAINER = {{ .Name }};
     row.appendChild(btn("📚 Ma collection", openCollection));
     f.appendChild(row);
     bxInfo();
+    afterSummary();
   }
   function openZoom(c) {
     closeZoom();
@@ -1765,6 +1835,7 @@ var TRAINER = {{ .Name }};
     if (!clBuilt) buildCollection();
     updateCollection();
     if (syncCode) syncNow(true);
+    checkCompletion();
   }
   function closeCollection() { $("cl").hidden = true; unlockScroll(); }
   function buildCollection() {
@@ -1818,6 +1889,12 @@ var TRAINER = {{ .Name }};
     stt.appendChild(el("span", "cl-stat", "🎴 Boosters ouverts : " + boosters));
     var sy = el("span", "cl-stat" + (syncState === "ok" ? " sync-ok" : syncState === "err" ? " sync-err" : ""), syncLabel()); stt.appendChild(sy);
     h.appendChild(stt);
+    if (isComplete()) {
+      var mb = el("div", "cl-master");
+      mb.appendChild(el("b", "", "👑 Maître du Pokédex 4D : collection complète !"));
+      mb.appendChild(btn("✨ Revoir la célébration", function () { playFinale(false); }, "btn go"));
+      h.insertBefore(mb, h.firstChild);
+    }
   }
 
   $("bBooster").onclick = openBooster;
@@ -1840,6 +1917,13 @@ var TRAINER = {{ .Name }};
     };
   });
   window.addEventListener("keydown", function (e) {
+    if (FIN) {
+      e.stopImmediatePropagation();
+      var inInput = e.target.closest && e.target.closest("input");
+      if (e.key === "Escape") { e.preventDefault(); if (!FIN.shown) finSkip(); else closeFinale(); }
+      else if (e.key === " " && !inInput) { e.preventDefault(); if (!FIN.shown) finSkip(); }
+      return;
+    }
     var bxOpen = !$("bx").hidden, clOpen = !$("cl").hidden;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!bxOpen && !clOpen) {
@@ -1901,6 +1985,7 @@ var TRAINER = {{ .Name }};
     store.set("col", col); store.set("boosters", boosters); store.set("badges", earned);
     store.set("best", best); store.set("total", totalOk);
     updateColBadge(); updateQuizCount();
+    setTimeout(checkCompletion, 400);
   }
   function syncNow(silent) {
     if (!syncCode) return Promise.resolve(false);
@@ -1991,6 +2076,314 @@ var TRAINER = {{ .Name }};
   document.addEventListener("gesturestart", function (e) { if (!$("bx").hidden || !$("cl").hidden) e.preventDefault(); });
   $("bx").addEventListener("dblclick", function (e) { e.preventDefault(); });
   setSyncState(syncState);
+
+  /* =================== COLLECTION COMPLÈTE : LA GRANDE FINALE =================== */
+  var FIN = null, MILES = [10, 25, 50, 75], pendingMiles = [], pendingFinale = false;
+  var T_IN = 1.4, T_COL = 7.4, T_BOOM = 8.5, T_TRO = 9.2;
+  function totalCards() { return all.length || MAX; }
+  function isComplete() { return all.length >= 10 && ownedCount() >= all.length; }
+  function noteProgress(before, after) {
+    var tot = totalCards(), seen = store.get("miles", []);
+    MILES.forEach(function (p) {
+      var th = Math.ceil(tot * p / 100);
+      if (before < th && after >= th && seen.indexOf(p) < 0) { seen.push(p); pendingMiles.push(p); }
+    });
+    store.set("miles", seen);
+    if (all.length >= 10 && after >= tot && !store.get("finaleSeen", 0)) pendingFinale = true;
+  }
+  function celebrateMile(p, i) {
+    setTimeout(function () {
+      toast("🏅 Palier atteint : " + p + " % du Pokédex !");
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, k) { tone(f, k * 0.09, 0.4, "triangle", 0.12); });
+      if (!$("bx").hidden) for (var k = 0; k < 5; k++) sparks(innerWidth * (0.12 + k * 0.19), innerHeight * 0.3, 40, ["#ffd23f", "#ff9f1c", "#ff7ad9", "#3b9cff"]);
+    }, 700 + i * 1800);
+  }
+  function afterSummary() {
+    pendingMiles.splice(0).forEach(celebrateMile);
+    if (pendingFinale) {
+      pendingFinale = false;
+      var p = el("p", "bx-sum", "👑 Tu as attrapé tous les Pokémon… prépare-toi !");
+      p.style.color = "#b77a0a"; $("bxFoot").insertBefore(p, $("bxFoot").firstChild);
+      setTimeout(function () { if (!FIN) playFinale(false); }, 2600);
+    }
+  }
+  function checkCompletion() {
+    if (FIN || !isComplete() || store.get("finaleSeen", 0)) return;
+    if (!$("bx").hidden && bxState !== "done") { pendingFinale = true; return; }
+    setTimeout(function () { if (!FIN && isComplete() && !store.get("finaleSeen", 0)) playFinale(false); }, 700);
+  }
+  function finStats() {
+    var sh = 0, leg = 0;
+    Object.keys(col).forEach(function (k) { var e = col[k]; if (e[1]) sh++; if (e[2] === 4) leg++; });
+    return { total: totalCards(), owned: ownedCount(), boosters: boosters, shiny: sh, legend: leg };
+  }
+  function finName() { return store.get("dipName", "") || TRAINER || "Dresseur"; }
+  function ease3(x) { return 1 - Math.pow(1 - x, 3); }
+
+  /* bande-son : jouée au fil de l'animation (jamais tout d'un coup) */
+  function finScore() {
+    var ev = [], A = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25];
+    function at(t, fn) { ev.push({ t: t, fn: fn }); }
+    at(0.05, function () { tone(55, 0, 7.6, "sine", 0.22); tone(82.4, 0.5, 7, "sine", 0.1); });
+    at(0.2, function () { tone(70, 0, 0.18, "sine", 0.5, 40); });
+    at(0.55, function () { tone(70, 0, 0.18, "sine", 0.4, 40); });
+    for (var k = 0; k < 34; k++) (function (k) {
+      at(T_IN + k * 0.175, function () { tone(A[k % 8] * (k >= 16 ? 2 : 1), 0, 0.32, "triangle", 0.04 + k * 0.0035); });
+    })(k);
+    at(T_COL, function () { hiss(0, 1.1, 300, 9000, 0.22); tone(180, 0, 1.1, "sawtooth", 0.08, 1700); });
+    at(T_BOOM, function () {
+      tone(60, 0, 1.6, "sine", 0.6, 28); hiss(0, 1.4, 4000, 200, 0.45);
+      [130.81, 164.81, 196, 246.94, 293.66].forEach(function (f) { tone(f, 0.02, 2.6, "sawtooth", 0.045); tone(f * 2, 0.02, 2.4, "triangle", 0.05); });
+    });
+    [[0, 392, .18], [.2, 523.25, .18], [.4, 659.25, .18], [.6, 783.99, .5], [1.2, 659.25, .16], [1.4, 783.99, .16], [1.6, 1046.5, 1.1]].forEach(function (n) {
+      at(T_TRO + 0.1 + n[0], function () { tone(n[1], 0, n[2] + 0.15, "triangle", 0.14); tone(n[1] / 2, 0, n[2] + 0.15, "sine", 0.08); });
+    });
+    at(T_TRO + 1.7, function () { [523.25, 659.25, 783.99, 1046.5].forEach(function (f) { tone(f, 0, 2.2, "triangle", 0.06); }); hiss(0, 1.6, 5000, 11000, 0.08); });
+    return ev;
+  }
+  function finResize() {
+    if (!FIN) return;
+    var dpr = Math.min(devicePixelRatio || 1, FIN.light ? 1.25 : 1.75);
+    FIN.W = innerWidth; FIN.H = innerHeight;
+    FIN.cv.width = Math.round(FIN.W * dpr); FIN.cv.height = Math.round(FIN.H * dpr);
+    FIN.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", finResize);
+  function playFinale(preview) {
+    if (FIN) return;
+    if (dlg.open) closeModal();
+    if (!$("bx").hidden) closeBooster();
+    if (!$("cl").hidden) closeCollection();
+    var ids = all.length ? all.map(function (m) { return m.id; }).sort(function (a, b) { return a - b; }) : Array.from({ length: MAX }, function (_, i) { return i + 1; });
+    var light = innerWidth < 700 || (navigator.hardwareConcurrency || 8) <= 4;
+    var list = light ? ids.filter(function (_, i) { return i % 2 === 0; }) : ids, N = list.length;
+    var cv = $("finCv");
+    FIN = {
+      t0: performance.now(), last: 0, preview: !!preview, light: light, N: N, raf: 0, cv: cv, cx: cv.getContext("2d"), W: 0, H: 0,
+      imgs: list.map(function (id) { var im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async"; im.src = SPR + id + ".png"; return im; }),
+      sp: list.map(function (id, i) {
+        var sa = Math.random() * Math.PI * 2, sr = 1.8 + Math.random() * 1.4;
+        return { a: i * 2.39996323, r: Math.sqrt((i + 0.5) / N), d: i / N, sx: Math.cos(sa) * sr, sy: (Math.random() - 0.5) * 1.6, sz: Math.sin(sa) * sr, wob: Math.random() * 6.28, vx: 0, vy: 0, vz: 0 };
+      }),
+      stars: Array.from({ length: light ? 90 : 180 }, function () { return { x: Math.random(), y: Math.random(), s: Math.random() * 1.6 + 0.3, p: Math.random() * 6.28 }; }),
+      parts: [], events: finScore(), ei: 0, boomed: false, shown: false, nextFw: 0, shownNum: -1
+    };
+    $("fin").classList.add("on"); $("fin").setAttribute("aria-hidden", "false");
+    document.documentElement.style.overflow = "hidden";
+    $("finStage").classList.remove("show"); $("finCount").classList.remove("show");
+    $("finSkip").hidden = false; $("finPrev").hidden = !preview;
+    finResize(); sfxCtx();
+    if (!motion || still) FIN.t0 -= T_TRO * 1000;
+    FIN.raf = requestAnimationFrame(finLoop);
+  }
+  function finSkip() { if (FIN && !FIN.boomed) FIN.t0 = performance.now() - (T_BOOM - 0.05) * 1000; }
+  function closeFinale() {
+    if (!FIN) return;
+    cancelAnimationFrame(FIN.raf);
+    FIN.cx.clearRect(0, 0, FIN.W, FIN.H);
+    FIN.imgs = FIN.sp = FIN.parts = null; FIN = null;
+    $("fin").classList.remove("on"); $("fin").setAttribute("aria-hidden", "true");
+    $("finStage").classList.remove("show");
+    unlockScroll(); updateColBadge();
+  }
+  function finSpark(x, y, cols, pw) {
+    var a = Math.random() * 6.283, v = (60 + Math.random() * 380) * (pw || 1);
+    FIN.parts.push({ k: 0, x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, dec: 0.35 + Math.random() * 0.6, c: cols[Math.floor(Math.random() * cols.length)], s: 1.5 + Math.random() * 3 });
+  }
+  var FW = [["#ffd23f", "#fff6c8", "#ff9f1c"], ["#ff7ad9", "#ffffff", "#b69cff"], ["#7affef", "#3b9cff", "#ffffff"], ["#3ddc84", "#ffe066", "#ffffff"], ["#ff5e3a", "#ffd23f", "#ff7ad9"]];
+  function finFirework(F, loud) {
+    var x = F.W * (0.12 + Math.random() * 0.76), y = F.H * (0.1 + Math.random() * 0.35), cols = FW[Math.floor(Math.random() * FW.length)];
+    for (var n = 0; n < (F.light ? 55 : 95); n++) finSpark(x, y, cols, 0.75);
+    if (loud) { tone(140 + Math.random() * 60, 0, 0.25, "sine", 0.18, 50); hiss(0.05, 0.5, 6000, 2000, 0.06); }
+  }
+  function showTrophy() {
+    var F = FIN, s = finStats();
+    F.shown = true; $("finSkip").hidden = true;
+    if (!F.preview && !store.get("finaleSeen", 0)) store.set("finaleSeen", Date.now());
+    var d = new Date(store.get("finaleSeen", 0) || Date.now());
+    $("troNum").textContent = s.owned + "/" + s.total;
+    $("troName").textContent = finName();
+    $("finNameIn").value = finName();
+    var st = $("troStats"); st.replaceChildren();
+    [[s.owned + "/" + s.total, "Pokémon"], [s.boosters, "Boosters ouverts"], [s.shiny, "Chromatiques"], [s.legend, "Légendaires"]].forEach(function (r) {
+      var b = el("div"); b.appendChild(el("b", "", r[0])); b.appendChild(el("small", "", r[1])); st.appendChild(b);
+    });
+    $("troDate").textContent = (F.preview ? "Aperçu · " : "Complétée le ") + d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    $("finStage").classList.add("show");
+  }
+  function finLoop(now) {
+    var F = FIN; if (!F) return;
+    var t = (now - F.t0) / 1000, dt = Math.min(0.05, F.last ? (now - F.last) / 1000 : 0.016); F.last = now;
+    var c = F.cx, W = F.W, H = F.H, X = W / 2, Y = H * 0.5, S = Math.min(W, H) * 0.42, i;
+    while (F.ei < F.events.length && F.events[F.ei].t <= t + 0.05) { var e = F.events[F.ei++]; if (e.t >= t - 0.25) e.fn(); }
+    /* fond : nuit, puis lueur dorée après l'explosion */
+    var warm = t > T_BOOM ? Math.min(1, (t - T_BOOM) / 1.5) : 0;
+    var g = c.createRadialGradient(X, Y, 0, X, Y, Math.max(W, H) * 0.8);
+    g.addColorStop(0, "rgb(" + Math.round(14 + 70 * warm) + "," + Math.round(9 + 30 * warm) + "," + Math.round(30 + 55 * warm) + ")");
+    g.addColorStop(1, "#020106");
+    c.globalAlpha = 1; c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#fff";
+    F.stars.forEach(function (s) { c.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2 + s.p); c.fillRect(s.x * W, s.y * H, s.s, s.s); });
+    var glow = t < T_IN ? t / T_IN * 0.5 : t < T_COL ? 0.5 : t < T_BOOM ? 0.5 + (t - T_COL) / (T_BOOM - T_COL) * 1.5 : Math.max(0, 2 - (t - T_BOOM) * 1.2);
+    if (glow > 0) {
+      var gg = c.createRadialGradient(X, Y, 0, X, Y, S * (0.25 + glow * 0.35));
+      gg.addColorStop(0, "rgba(255,240,200," + Math.min(1, glow * 0.7) + ")"); gg.addColorStop(1, "rgba(255,200,80,0)");
+      c.globalAlpha = 1; c.fillStyle = gg; c.fillRect(0, 0, W, H);
+    }
+    /* explosion */
+    if (t >= T_BOOM && !F.boomed) {
+      F.boomed = true;
+      F.sp.forEach(function (p) {
+        var u = Math.random() * 2 - 1, th = Math.random() * 6.283, s = Math.sqrt(1 - u * u), v = 1.2 + Math.random() * 2.6;
+        p.vx = s * Math.cos(th) * v; p.vy = u * v; p.vz = s * Math.sin(th) * v * 0.6;
+      });
+      $("finCount").classList.remove("show");
+      for (i = 0; i < (F.light ? 160 : 320); i++) finSpark(X, Y, ["#fff6c8", "#ffd23f", "#ff9f1c", "#ff7ad9", "#7affef"], 1.3);
+      var r = $("fin"); r.classList.remove("quake"); void r.offsetWidth; r.classList.add("quake");
+    }
+    /* la galaxie de Pokémon */
+    var spin = t * 0.35 + (t > T_COL ? Math.pow(t - T_COL, 2) * 5 : 0), tilt = 1.05;
+    var collapse = t < T_COL ? 1 : Math.max(0, 1 - Math.pow((t - T_COL) / (T_BOOM - T_COL), 2));
+    var cs = Math.cos(spin), sn = Math.sin(spin), ct = Math.cos(tilt), stt = Math.sin(tilt), base = F.light ? 26 : 32;
+    for (i = 0; i < F.N; i++) {
+      var p = F.sp[i], im = F.imgs[i], x, y, z, al;
+      if (!F.boomed) {
+        var k = (t - (T_IN + p.d * 3.6)) / 1.1;
+        if (k <= 0) continue;
+        k = ease3(Math.min(1, k)); al = Math.min(1, k * 2);
+        var rr = p.r * collapse, tx = Math.cos(p.a) * rr, tz = Math.sin(p.a) * rr, ty = Math.sin(t * 1.5 + p.wob) * 0.03 * collapse;
+        x = p.sx + (tx - p.sx) * k; y = p.sy + (ty - p.sy) * k; z = p.sz + (tz - p.sz) * k;
+        var x2 = x * cs - z * sn, z2 = x * sn + z * cs, y2 = y * ct - z2 * stt, z3 = y * stt + z2 * ct;
+        x = x2; y = y2; z = z3;
+      } else {
+        var bt = t - T_BOOM, f2 = (1 - Math.exp(-0.9 * bt)) / 0.9;
+        x = p.vx * f2; y = p.vy * f2 + 0.08 * bt * bt; z = p.vz * f2;
+        al = Math.max(0, 1 - bt / 3.2);
+        if (al <= 0) continue;
+      }
+      var fz = 3.2 / (3.2 - z);
+      if (fz <= 0 || fz > 6) continue;
+      var sz = base * fz, px = X + x * S * fz, py = Y + y * S * fz;
+      if (im.complete && im.naturalWidth) { c.globalAlpha = al; c.drawImage(im, px - sz / 2, py - sz / 2, sz, sz); }
+      else { c.globalAlpha = al * 0.85; c.fillStyle = "#ffe9a8"; c.fillRect(px - 1.5, py - 1.5, 3, 3); }
+    }
+    /* compteur géant */
+    if (t > T_IN + 0.2 && t < T_BOOM) {
+      var num = Math.round(Math.min(1, (t - T_IN) / 3.8) * totalCards());
+      if (num !== F.shownNum) { F.shownNum = num; $("finNum").textContent = num; }
+      if (!$("finCount").classList.contains("show")) $("finCount").classList.add("show");
+    }
+    /* trophée, feux d'artifice, confettis */
+    if (t >= T_TRO && !F.shown) showTrophy();
+    if (t >= T_TRO && t >= F.nextFw) { finFirework(F, t < 22); F.nextFw = t + (t < 18 ? 0.7 + Math.random() * 0.6 : 2.5 + Math.random() * 2); }
+    if (t > T_BOOM && Math.random() < (t < 20 ? (F.light ? 0.6 : 1) : 0.25)) {
+      F.parts.push({ k: 1, x: Math.random() * W, y: -10, vx: (Math.random() - 0.5) * 40, vy: 60 + Math.random() * 90, r: Math.random() * 6, vr: (Math.random() - 0.5) * 6, c: FW[Math.floor(Math.random() * FW.length)][0], w: 6 + Math.random() * 6, h: 3 + Math.random() * 4 });
+    }
+    if (F.parts.length > (F.light ? 900 : 1800)) F.parts.splice(0, F.parts.length - (F.light ? 900 : 1800));
+    var drag = Math.pow(0.985, dt * 60);
+    F.parts = F.parts.filter(function (q) {
+      if (q.k === 0) {
+        q.vx *= drag; q.vy = q.vy * drag + 220 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= q.dec * dt;
+        if (q.life <= 0) return false;
+        c.globalAlpha = q.life; c.fillStyle = q.c; c.fillRect(q.x, q.y, q.s, q.s);
+      } else {
+        q.x += (q.vx + Math.sin(t * 2 + q.r) * 30) * dt; q.y += q.vy * dt; q.r += q.vr * dt;
+        if (q.y > H + 20) return false;
+        c.save(); c.globalAlpha = 0.9; c.translate(q.x, q.y); c.rotate(q.r); c.fillStyle = q.c; c.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); c.restore();
+      }
+      return true;
+    });
+    /* onde de choc + flash */
+    if (t > T_BOOM && t < T_BOOM + 1.2) {
+      var bt2 = t - T_BOOM;
+      c.globalAlpha = Math.max(0, 1 - bt2 / 1.1); c.strokeStyle = "#ffe9a8"; c.lineWidth = 2 + 8 * (1 - bt2 / 1.2);
+      c.beginPath(); c.arc(X, Y, bt2 * S * 2.4, 0, 6.283); c.stroke();
+      c.globalAlpha = Math.max(0, 1 - bt2 * 2.2); c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+    }
+    c.globalAlpha = 1;
+    F.raf = requestAnimationFrame(finLoop);
+  }
+
+  /* diplôme : une image avec la mosaïque de tous les Pokémon */
+  function makeDiploma() {
+    var s = finStats(), name = finName(), font = getComputedStyle(document.body).fontFamily || "sans-serif";
+    var d = new Date(store.get("finaleSeen", 0) || Date.now()).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+    function render(mosaic) {
+      var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      var c = cv.getContext("2d");
+      var g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#1b0d45"); g.addColorStop(1, "#3d1670");
+      c.fillStyle = g; c.fillRect(0, 0, W, H);
+      if (mosaic && FIN && FIN.imgs) {
+        var n = FIN.imgs.length, cols = n > 600 ? 25 : 18, rows = Math.ceil(n / cols), cw = W / cols, ch = H / rows, sz = Math.min(cw, ch) * 1.25;
+        c.globalAlpha = 0.22;
+        FIN.imgs.forEach(function (im, i) { if (im.complete && im.naturalWidth) c.drawImage(im, (i % cols) * cw + cw / 2 - sz / 2, Math.floor(i / cols) * ch + ch / 2 - sz / 2, sz, sz); });
+        c.globalAlpha = 1;
+      }
+      var rg = c.createRadialGradient(W / 2, H * 0.45, 60, W / 2, H * 0.45, H * 0.62);
+      rg.addColorStop(0, "rgba(255,210,90,.30)"); rg.addColorStop(0.5, "rgba(27,13,69,.72)"); rg.addColorStop(1, "rgba(27,13,69,.9)");
+      c.fillStyle = rg; c.fillRect(0, 0, W, H);
+      var gold = c.createLinearGradient(0, 0, W, H);
+      gold.addColorStop(0, "#d8981a"); gold.addColorStop(0.3, "#fff1b0"); gold.addColorStop(0.55, "#e9b23a"); gold.addColorStop(0.8, "#fff6c8"); gold.addColorStop(1, "#c98a10");
+      c.strokeStyle = gold; c.lineWidth = 10; c.strokeRect(36, 36, W - 72, H - 72);
+      c.lineWidth = 2; c.strokeRect(60, 60, W - 120, H - 120);
+      c.save(); c.translate(W / 2 - 120, 130); c.scale(2, 2);
+      var cr = new Path2D("M10 78 L4 22 L34 46 L60 8 L86 46 L116 22 L110 78 Z");
+      c.fillStyle = gold; c.fill(cr); c.lineWidth = 3; c.strokeStyle = "#8a5a00"; c.stroke(cr);
+      [[60, 52, 9, "#ff3d71"], [32, 60, 6, "#3b9cff"], [88, 60, 6, "#3ddc84"]].forEach(function (b) { c.fillStyle = b[3]; c.beginPath(); c.arc(b[0], b[1], b[2], 0, 7); c.fill(); });
+      c.restore();
+      c.textAlign = "center";
+      function txt(t, y, size, color, weight, maxW) { c.font = (weight || 700) + " " + size + "px " + font; c.fillStyle = color; c.fillText(t, W / 2, y, maxW || W - 200); }
+      txt("DIPLÔME OFFICIEL", 395, 30, "#ffe9a8", 800);
+      txt("MAÎTRE DU POKÉDEX 4D", 478, 66, gold, 900);
+      txt("décerné à", 560, 34, "rgba(255,255,255,.8)", 500);
+      txt(name, 655, 86, "#ffffff", 900, W - 220);
+      txt("pour avoir attrapé les " + s.total + " Pokémon", 735, 36, "#ffffff", 600);
+      var boxes = [[s.owned + "/" + s.total, "Pokémon"], [String(s.boosters), "Boosters"], [String(s.shiny), "Chromatiques"], [String(s.legend), "Légendaires"]], bw = 210, gap = 22, x0 = (W - (bw * 4 + gap * 3)) / 2;
+      boxes.forEach(function (b, i) {
+        var x = x0 + i * (bw + gap), y = 800;
+        c.fillStyle = "rgba(255,255,255,.08)"; c.strokeStyle = "rgba(255,210,63,.45)"; c.lineWidth = 2;
+        if (c.roundRect) { c.beginPath(); c.roundRect(x, y, bw, 130, 18); c.fill(); c.stroke(); } else { c.fillRect(x, y, bw, 130); c.strokeRect(x, y, bw, 130); }
+        c.font = "900 44px " + font; c.fillStyle = "#ffe9a8"; c.fillText(b[0], x + bw / 2, y + 66, bw - 20);
+        c.font = "600 22px " + font; c.fillStyle = "#d6c8ff"; c.fillText(b[1], x + bw / 2, y + 104, bw - 20);
+      });
+      txt("Le " + d, 1040, 32, "#ffffff", 600);
+      txt("Pokédex 4D · Cours MICSI26 · INFAL122-198", 1240, 24, "rgba(255,233,168,.75)", 600);
+      return cv;
+    }
+    return new Promise(function (resolve) {
+      var cv = render(true);
+      try { cv.toBlob(function (b) { resolve(b); }, "image/png"); }
+      catch (err) { render(false).toBlob(function (b) { resolve(b); }, "image/png"); }
+    });
+  }
+  function downloadDiploma() {
+    makeDiploma().then(function (b) {
+      if (!b) { toast("Impossible de créer l'image"); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "diplome-pokedex-4d.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast("🎓 Diplôme téléchargé !");
+    });
+  }
+  function shareDiploma() {
+    var text = "👑 J'ai complété le Pokédex 4D : " + finStats().total + " Pokémon attrapés !", url = location.origin + location.pathname;
+    makeDiploma().then(function (b) {
+      var file = b && window.File ? new File([b], "diplome-pokedex-4d.png", { type: "image/png" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: "Pokédex 4D", text: text }).catch(function () {});
+      else if (navigator.share) navigator.share({ title: "Pokédex 4D", text: text, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text + " " + url).then(function () { toast("📋 Message copié, colle-le où tu veux !"); }, function () { toast(text); });
+      else toast(text);
+    });
+  }
+  $("finSkip").onclick = finSkip;
+  $("finClose").onclick = closeFinale;
+  $("finReplay").onclick = function () { var pv = FIN && FIN.preview; closeFinale(); playFinale(pv); };
+  $("finDip").onclick = downloadDiploma;
+  $("finShare").onclick = shareDiploma;
+  $("finNameIn").addEventListener("input", function () { var v = this.value.trim(); store.set("dipName", v); $("troName").textContent = v || TRAINER || "Dresseur"; });
+  $("tro").addEventListener("pointermove", function (e) { tilt($("tro"), e); });
+  $("tro").addEventListener("pointerleave", function () { untilt($("tro")); });
+  document.addEventListener("gesturestart", function (e) { if (FIN) e.preventDefault(); });
 
   /* ---------- Carte 3D ---------- */
   var card = $("card");
@@ -2085,6 +2478,10 @@ var TRAINER = {{ .Name }};
   var sm = location.hash.match(/sync=([A-Za-z0-9-]+)/);
   if (sm) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} linkCode(sm[1]); }
   else if (syncCode) syncNow(true);
+  if (/finale/.test(location.hash)) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    (function wait(n) { if (all.length >= 10 || n > 25) playFinale(true); else setTimeout(function () { wait(n + 1); }, 200); })(0);
+  }
 })();
 </script>
 </body>
