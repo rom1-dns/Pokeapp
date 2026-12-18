@@ -279,6 +279,18 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .dip-fly svg{width:60%}
 .icon.bump{animation:bump .6s}
 @keyframes bump{40%{transform:scale(1.35)}}
+/* taux de drop */
+.rates h3{margin:1.1rem 0 .4rem}
+.rates p{margin:.35rem 0}
+.rt{width:100%;border-collapse:collapse;font-size:.92rem;margin:.3rem 0}
+.rt th,.rt td{padding:.42rem .55rem;border-bottom:1px solid var(--line);text-align:left}
+.rt th:not(:first-child){text-align:right}
+.rt th{font-size:.75rem;letter-spacing:.06em;color:var(--mut,#8a90b8);font-weight:800}
+.rt td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.rt .dot{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.45rem;vertical-align:-.05rem}
+.rt-live{padding:.7rem .9rem;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.bx-rates{position:absolute;bottom:calc(6% - 1.9rem);left:0;right:0;text-align:center;z-index:4}
+.bx-rates button{background:none;border:0;color:#59617f;text-decoration:underline;font:inherit;font-size:.8rem;cursor:pointer}
 /* collection complète */
 .cl-master{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 1rem;border-radius:16px;background:linear-gradient(120deg,#d8981a55,#fff1b02e,#e9b23a55);border:1px solid #ffd23f;color:#fff6c8}
 #fin{position:fixed;inset:0;z-index:70;overflow:hidden;background:#020106;color:#fff;display:none;touch-action:none}
@@ -585,6 +597,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <span class="ov-title">🎴 Booster</span>
     <span class="muted" id="bxInfo"></span>
     <span class="sp"></span>
+    <button type="button" class="btn" id="bxRates" title="Taux de drop">📊 <span class="lbl">Taux</span></button>
     <button type="button" class="btn" id="bxMute" title="Son">🔊</button>
     <button type="button" class="btn" id="bxAll" title="Tout voir (A)" hidden>⏩ <span class="lbl">Tout voir</span></button>
     <button type="button" class="btn" id="bxNew" title="Nouveau booster">🎴 <span class="lbl">Nouveau</span></button>
@@ -601,6 +614,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <span class="ov-title">📚 Ma collection</span>
     <span class="sp"></span>
     <button type="button" class="btn" id="clTrade" title="Échanger avec un ami">🤝 <span class="lbl">Échanger</span></button>
+    <button type="button" class="btn" id="clRates" title="Taux de drop des boosters">📊 <span class="lbl">Taux de drop</span></button>
     <button type="button" class="btn" id="clSync" title="Synchroniser mes appareils">☁️ <span class="lbl">Synchroniser</span></button>
     <button type="button" class="btn go" id="clBooster" title="Ouvrir un booster">🎴 <span class="lbl">Ouvrir un booster</span></button>
     <button type="button" class="icon" id="clClose" aria-label="Fermer">✕</button>
@@ -1590,11 +1604,12 @@ var TRAINER = {{ .Name }};
       var r = i === 4 ? rollRarity(2) : rollRarity(0), id = 0;
       var force = guarantee && i === 4 && !gotNew;
       if (miss.length && (force || Math.random() < pNew)) {
-        var cand = miss.filter(function (m) { return !taken[m]; });
+        /* le coup de pouce choisit QUEL Pokémon (parmi tes manquants), jamais la rareté */
+        var cand = miss.filter(function (m) { return !taken[m] && (r === 4) === LEGEND.has(m); });
+        if (!cand.length && force) cand = miss.filter(function (m) { return !taken[m]; }); // garantie (annoncée dans les taux)
         if (cand.length) {
           id = cand[Math.floor(Math.random() * cand.length)];
-          if (LEGEND.has(id)) r = 4;                        // une légendaire garde son animation
-          else if (r === 4) r = i === 4 ? 3 : 2;
+          if (LEGEND.has(id)) r = 4; else if (r === 4) r = 3;
         }
       }
       if (!id) id = pickMon(r, taken);
@@ -1684,6 +1699,7 @@ var TRAINER = {{ .Name }};
     st.appendChild(pk);
     var hint = el("div", "bx-hint", "Glisse le long des pointillés pour ouvrir · ou touche le booster");
     st.appendChild(hint);
+    var rl = el("div", "bx-rates"); rl.appendChild(btn("📊 Voir les taux de drop", function (e) { e.stopPropagation(); openRates(); }, "")); st.appendChild(rl);
     bxPk = pk; bxHint = hint; bxPending = cards; bxStack = null; bxCards = []; bxCur = 0; bxDots = null; bxState = "pack";
     bindCut(pk); bxInfo();
   }
@@ -2634,6 +2650,74 @@ var TRAINER = {{ .Name }};
     var m = location.hash.match(/trade=([A-Za-z0-9]{6})/);
     if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} var c = m[1].toUpperCase(); openTrade(function () { trStack = [trHome]; trGo(function () { trShow(c); }); }); }
   });
+
+  /* =================== TAUX DE DROP (affichés, et vérifiés par simulation) =================== */
+  var SLOT_POOL = [[0, 1, 2, 3, 4], [2, 3, 4]];
+  function slotRates(k) {
+    var p = SLOT_POOL[k], tot = p.reduce(function (s, i) { return s + RAR[i].w; }, 0), o = [0, 0, 0, 0, 0];
+    p.forEach(function (i) { o[i] = RAR[i].w / tot; });
+    return o;
+  }
+  function pct(x, d) {
+    var v = x * 100, dd = d === undefined ? (v >= 10 ? 1 : v >= 1 ? 2 : v >= 0.01 ? 3 : 4) : d;
+    return v.toLocaleString("fr-FR", { minimumFractionDigits: 0, maximumFractionDigits: dd }) + " %";
+  }
+  function oneIn(x) { return x > 0 ? "1 sur " + Math.round(1 / x).toLocaleString("fr-FR") : "—"; }
+  function openRates() {
+    var A = slotRates(0), B = slotRates(1), max = bxMax();
+    var nL = 0; LEGEND.forEach(function (i) { if (i <= max) nL++; });
+    var nN = max - nL, SH = 1 / 32;
+    var b = modal("📊 Taux de drop des boosters");
+    b.className = "rates";
+    b.appendChild(el("p", "", "Chaque booster contient 5 cartes, sans doublon dans un même booster. Les boosters sont gratuits et illimités. Voici les probabilités exactes utilisées par le jeu."));
+    // par emplacement
+    b.appendChild(el("h3", "", "Rareté de chaque carte"));
+    var t = el("table", "rt"), hd = el("tr");
+    ["Rareté", "Cartes 1 à 4", "5e carte"].forEach(function (h) { hd.appendChild(el("th", "", h)); });
+    t.appendChild(hd);
+    RAR.forEach(function (r, i) {
+      var tr = el("tr"), c = el("td"), d = el("span", "dot"); d.style.background = r.col;
+      c.appendChild(d); c.appendChild(document.createTextNode(r.ico + " " + r.n)); tr.appendChild(c);
+      tr.appendChild(el("td", "n", A[i] ? pct(A[i]) : "—")); tr.appendChild(el("td", "n", B[i] ? pct(B[i]) : "—"));
+      t.appendChild(tr);
+    });
+    var trs = el("tr"); trs.appendChild(el("td", "", "✦ Chromatique (en plus de la rareté)")); trs.appendChild(el("td", "n", pct(SH))); trs.appendChild(el("td", "n", pct(SH))); t.appendChild(trs);
+    b.appendChild(t);
+    b.appendChild(el("p", "muted", "La 5e carte est toujours Rare ou mieux. À l'ouverture, les 5 cartes sont rangées de la moins rare à la plus rare. Les Légendaires (" + nL + " Pokémon) n'existent qu'en rareté Légendaire ; les " + nN + " autres Pokémon peuvent sortir dans les 4 autres raretés."));
+    // par booster
+    b.appendChild(el("h3", "", "Par booster"));
+    function atLeast(minR) {
+      var qa = 0, qb = 0; for (var i = 0; i < minR; i++) { qa += A[i]; qb += B[i]; }
+      return 1 - Math.pow(qa, 4) * qb;
+    }
+    var t2 = el("table", "rt"), h2 = el("tr"); ["Au moins une carte…", "Probabilité", "Soit environ"].forEach(function (h) { h2.appendChild(el("th", "", h)); }); t2.appendChild(h2);
+    [["◆◆◆ Rare ou mieux", 1], ["★★ Ultra rare ou mieux", atLeast(3)], ["♛ Légendaire", atLeast(4)], ["✦ Chromatique", 1 - Math.pow(1 - SH, 5)]].forEach(function (r) {
+      var tr = el("tr"); tr.appendChild(el("td", "", r[0])); tr.appendChild(el("td", "n", pct(r[1]))); tr.appendChild(el("td", "n", r[1] >= 1 ? "garanti" : oneIn(r[1]) + " boosters")); t2.appendChild(tr);
+    });
+    b.appendChild(t2);
+    // un Pokémon précis
+    b.appendChild(el("h3", "", "Un Pokémon précis (sans coup de pouce)"));
+    var pN = 1 - Math.pow(1 - (1 - A[4]) / nN, 4) * (1 - (1 - B[4]) / nN), pL = 1 - Math.pow(1 - A[4] / nL, 4) * (1 - B[4] / nL);
+    var t3 = el("table", "rt"), h3 = el("tr"); ["Pokémon", "Par booster", "Soit environ"].forEach(function (h) { h3.appendChild(el("th", "", h)); }); t3.appendChild(h3);
+    [["Un Pokémon non légendaire donné", pN], ["Un Légendaire donné", pL], ["Un Pokémon donné en Chromatique (en moyenne)", (nN * pN + nL * pL) / max * SH]].forEach(function (r) {
+      var tr = el("tr"); tr.appendChild(el("td", "", r[0])); tr.appendChild(el("td", "n", pct(r[1]))); tr.appendChild(el("td", "n", oneIn(r[1]) + " boosters")); t3.appendChild(tr);
+    });
+    b.appendChild(t3);
+    // coup de pouce
+    b.appendChild(el("h3", "", "Coup de pouce pour finir la collection"));
+    b.appendChild(el("p", "", "Pour chaque carte, la rareté est d'abord tirée avec les taux ci-dessus. Ensuite, avec une probabilité qui augmente avec ta progression, le Pokémon est choisi parmi ceux qui te manquent dans cette rareté. Le coup de pouce ne change jamais la rareté."));
+    var miss = missingIds().length, prog = max ? 1 - miss / max : 0, pNew = 0.08 + 0.5 * Math.pow(prog, 3);
+    var t4 = el("table", "rt"), h4 = el("tr"); ["Collection", "Chance qu'une carte soit choisie parmi tes manquantes"].forEach(function (h) { h4.appendChild(el("th", "", h)); }); t4.appendChild(h4);
+    [0, 0.25, 0.5, 0.75, 0.9, 1].forEach(function (p) { var tr = el("tr"); tr.appendChild(el("td", "", Math.round(p * 100) + " %")); tr.appendChild(el("td", "n", pct(0.08 + 0.5 * Math.pow(p, 3), 1))); t4.appendChild(tr); });
+    b.appendChild(t4);
+    var live = el("p", "rt-live"); live.appendChild(el("b", "", "Toi en ce moment : "));
+    live.appendChild(document.createTextNode(miss ? (max - miss) + "/" + max + " cartes, coup de pouce à " + pct(pNew, 1) + " par carte" + (miss <= 30 ? ", et garantie active." : ".") : "collection complète 👑 (plus de coup de pouce)."));
+    b.appendChild(live);
+    b.appendChild(el("p", "muted", "Garantie : quand il te manque 30 cartes ou moins, la 5e carte de chaque booster est forcément une carte que tu n'as pas. Si aucune carte manquante n'existe dans la rareté tirée, la 5e carte prend la rareté de la carte manquante choisie (Légendaire pour un Légendaire, Ultra rare sinon)."));
+    b.appendChild(el("p", "muted", "Chaque tirage est indépendant : ouvrir beaucoup de boosters d'affilée ne change pas les taux."));
+  }
+  $("bxRates").onclick = function () { SND.click(); openRates(); };
+  $("clRates").onclick = function () { SND.click(); openRates(); };
 
   /* =================== COLLECTION COMPLÈTE : LA GRANDE FINALE =================== */
   var FIN = null, MILES = [10, 25, 50, 75], pendingMiles = [], pendingFinale = false;
