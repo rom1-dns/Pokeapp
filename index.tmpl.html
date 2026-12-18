@@ -477,6 +477,90 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .cl-empty{grid-column:1/-1;text-align:center;color:#8d94bd;padding:2rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:640px){nav form input{width:8rem}.icon .lbl{display:none}}
+
+/* ================= RESPONSIVE : téléphone, tablette, PC ================= */
+.ov-bar{flex-wrap:nowrap}
+.ov-title{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-bar>.btn,.ov-bar>.icon{flex-shrink:0;white-space:nowrap}
+.ov-bar .sp{flex:1 1 0;min-width:0}
+#bxInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cl-fl{display:contents}
+.tt3{display:none}
+.tile{min-width:0;contain-intrinsic-size:10px 132px}
+.ov-title{flex-shrink:1}
+.ov-title .tt{overflow:hidden;text-overflow:ellipsis}
+/* collection : toute la page défile (l'en-tête ne mange plus l'écran), barre + filtres restent en haut */
+#cl{overflow-y:auto;overflow-x:hidden;display:block;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#cl .ov-bar{position:sticky;top:0;background:#080a1ad9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:9}
+#cl .cl-tools{position:sticky;top:var(--barh,60px);z-index:8;background:#080a1ad9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:.5rem;padding-bottom:.5rem;margin-bottom:0}
+#cl .cl-grid{flex:none;overflow:visible;padding-top:.7rem;padding-bottom:max(2rem,env(safe-area-inset-bottom))}
+#cl .cl-head{padding-top:.2rem}
+.ov-bar{padding-left:max(clamp(.8rem,3vw,2rem),env(safe-area-inset-left));padding-right:max(clamp(.8rem,3vw,2rem),env(safe-area-inset-right))}
+/* tablette et petit PC : boutons compacts */
+@media(max-width:1100px){
+  .ov-bar .lbl{display:none}
+  .ov-bar>.btn,.ov-bar>.icon{padding:.5rem .65rem;min-width:2.6rem;text-align:center}
+}
+/* téléphone */
+@media(max-width:640px){
+  .ov-bar{gap:.3rem;padding-top:.55rem;padding-bottom:.55rem;padding-left:max(.6rem,env(safe-area-inset-left));padding-right:max(.6rem,env(safe-area-inset-right))}
+  .ov-bar>.btn,.ov-bar>.icon{padding:.42rem .5rem;min-width:2.35rem;font-size:.95rem}
+  .ov-title{font-size:1.02rem}
+  .tt2{display:none}
+  .tt3{display:inline}
+  #bxInfo{order:0;width:auto;position:absolute;left:.75rem;right:.75rem;top:100%;font-size:.72rem;margin-top:-.15rem}
+  #cl .cl-head{gap:.55rem;padding-bottom:.4rem}
+  .cl-prog{min-width:0;width:100%}
+  .cl-prog b{font-size:1.15rem}
+  .cl-stats{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-bottom:.15rem;-webkit-mask:linear-gradient(90deg,#000 88%,transparent);mask:linear-gradient(90deg,#000 88%,transparent)}
+  .cl-stats::-webkit-scrollbar,.cl-fl::-webkit-scrollbar{display:none}
+  .cl-stat{white-space:nowrap;flex-shrink:0}
+  .cl-master{padding:.55rem .75rem;font-size:.9rem}
+  .cl-master .btn{padding:.4rem .75rem;font-size:.85rem}
+  #cl .cl-tools{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:.4rem;padding-left:.6rem;padding-right:.6rem}
+  #cl .cl-tools input{width:100%;min-width:0}
+  .cl-fl{display:flex;min-width:0;max-width:100%;gap:.4rem;overflow-x:auto;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent);padding-right:1.5rem}
+  .cl-fl>*{flex-shrink:0;white-space:nowrap}
+  .cl-fl select{max-width:11rem}
+  #cl .cl-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.45rem;padding-left:.6rem;padding-right:.6rem}
+  .tile{padding:.3rem .2rem .4rem;border-radius:12px;contain-intrinsic-size:10px 112px}
+  .tile img{width:62px;height:62px}
+  .tile span{font-size:.74rem}
+  .tile small{font-size:.64rem}
+  .tile.dip{padding:.4rem .5rem;gap:.4rem}
+  .tile.dip svg{width:42px}
+  .tile.dip .dp-t strong{font-size:.9rem}
+  .tr-body{padding-left:.6rem;padding-right:.6rem}
+  .tr-box{padding:.85rem .8rem;border-radius:16px}
+  .tr-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.45rem}
+  .tr-code{font-size:1.8rem;letter-spacing:.18em}
+  .tr-item .grow{min-width:0;flex-basis:calc(100% - 60px)}
+}
+@media(max-width:340px){
+  .ov-bar .tt{display:none}
+}
+@media(max-width:380px){
+  #cl .cl-grid{grid-template-columns:repeat(3,1fr)}
+}
+/* téléphone à l'horizontale / écrans peu hauts : les cartes tiennent en hauteur */
+@media(max-height:560px){
+  .ov-bar{padding-top:.4rem;padding-bottom:.4rem}
+  .stk{width:min(300px,66vw,calc((100dvh - 150px) * .716))}
+  .pk{width:min(250px,58vw,calc((100dvh - 150px) * .6))}
+  .bx-foot{min-height:0;padding-top:.2rem;padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+  .bx-hint{bottom:2%;font-size:.8rem}
+  .bx-rates{bottom:calc(2% - 1.5rem)}
+  .bx-stage{padding:.4rem}
+  #cl .cl-head{padding-bottom:.3rem}
+  .tro{width:min(310px,72vw,calc((100dvh - 120px) * .716))}
+  .fin-stage{justify-content:flex-start;padding-top:1rem}
+  .tr-swap{height:calc(min(200px,44vw,(100dvh - 190px) * .716) * 1.62 + 24px)}
+  .tr-swap .tr-card{width:min(200px,44vw,calc((100dvh - 190px) * .716))}
+}
+/* grands écrans */
+@media(min-width:1600px){
+  #cl .cl-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+}
 </style>
 </head>
 <body class="{{ if not .Name }}welcome{{ end }}">
@@ -594,7 +678,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 
 <div id="bx" class="ov" hidden>
   <div class="ov-bar">
-    <span class="ov-title">🎴 Booster</span>
+    <span class="ov-title">🎴 <span class="tt">Booster</span></span>
     <span class="muted" id="bxInfo"></span>
     <span class="sp"></span>
     <button type="button" class="btn" id="bxRates" title="Taux de drop">📊 <span class="lbl">Taux</span></button>
@@ -611,7 +695,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 </div>
 <div id="cl" class="ov" hidden>
   <div class="ov-bar">
-    <span class="ov-title">📚 Ma collection</span>
+    <span class="ov-title">📚 <span class="tt"><span class="tt2">Ma collection</span><span class="tt3">Collection</span></span></span>
     <span class="sp"></span>
     <button type="button" class="btn" id="clTrade" title="Échanger avec un ami">🤝 <span class="lbl">Échanger</span></button>
     <button type="button" class="btn" id="clRates" title="Taux de drop des boosters">📊 <span class="lbl">Taux de drop</span></button>
@@ -622,18 +706,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="cl-head" id="clHead"></div>
   <div class="tools cl-tools">
     <input id="clQ" type="search" placeholder="Rechercher une carte ou un numéro" aria-label="Rechercher">
+    <div class="cl-fl">
     <select id="clGen" aria-label="Génération"><option value="0">Toutes les générations</option></select>
     <button type="button" data-f="all" class="on">Toutes</button>
     <button type="button" data-f="own">Possédées</button>
     <button type="button" data-f="miss">Manquantes</button>
     <button type="button" data-f="shiny">✦ Chromatiques</button>
+    </div>
   </div>
   <div class="cl-grid" id="clGrid"></div>
 </div>
 <div id="tr" class="ov" hidden>
   <div class="ov-bar">
     <button type="button" class="icon" id="trBack" aria-label="Retour" hidden>←</button>
-    <span class="ov-title">🤝 Échanges entre amis</span>
+    <span class="ov-title">🤝 <span class="tt">Échanges<span class="tt2"> entre amis</span></span></span>
     <span class="sp"></span>
     <button type="button" class="icon" id="trClose" aria-label="Fermer">✕</button>
   </div>
@@ -1955,13 +2041,15 @@ var TRAINER = {{ .Name }};
 
   /* ---- collection ---- */
   var clBuilt = false, clFilter = "all", clTiles = [];
+  function setBarH() { var b = document.querySelector("#cl .ov-bar"); if (b && !$("cl").hidden) $("cl").style.setProperty("--barh", b.offsetHeight + "px"); }
+  addEventListener("resize", setBarH);
   function openCollection() {
     if (all.length < 10) { toast("Le Pokédex est encore en chargement…"); return; }
     if (dlg.open) closeModal();
     if (!$("bx").hidden) closeBooster();
     $("cl").hidden = false; lockScroll();
     if (!clBuilt) buildCollection();
-    updateCollection();
+    updateCollection(); setBarH();
     if (syncCode) syncNow(true);
     checkCompletion();
   }
