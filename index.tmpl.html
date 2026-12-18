@@ -207,6 +207,62 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 .sync-in{flex:1;min-width:10rem;text-transform:uppercase;letter-spacing:.15em;font-weight:700}
 .cl-stat.sync-ok{border-color:#3ddc84}
 .cl-stat.sync-err{border-color:#ff5c7a}
+/* échanges */
+#tr{--c:#3ddc84;z-index:45}
+.tr-body{flex:1;overflow-y:auto;padding:.4rem clamp(.8rem,3vw,2rem) 2rem;overscroll-behavior:contain;touch-action:pan-y}
+.tr-wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:1rem}
+.tr-box{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:20px;padding:1rem 1.1rem}
+.tr-box h3{margin:0 0 .6rem;font-size:1.05rem}
+.tr-box p{margin:.3rem 0}
+.tr-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.tr-big{display:flex;flex-direction:column;align-items:flex-start;gap:.5rem}
+.tr-big .em{font-size:2.2rem;line-height:1}
+.tr-in{background:#ffffff14;border:1px solid #ffffff30;color:#fff;border-radius:999px;padding:.5rem .9rem;font-weight:700;min-width:0}
+.tr-in.code{text-transform:uppercase;letter-spacing:.2em;width:9.5rem;text-align:center}
+.tr-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.tr-steps{display:flex;gap:.4rem;flex-wrap:wrap;font-size:.8rem;color:#aab1d8}
+.tr-steps b{color:#3ddc84}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:.55rem;margin-top:.6rem}
+.tr-grid .tile{cursor:pointer}
+.tr-grid .tile.want img{filter:none}
+.tr-grid .tile.want span{color:#dfe3ff}
+.tr-grid .tile.sel{outline:3px solid #3ddc84;outline-offset:2px;transform:translateY(-3px)}
+.tr-grid .tile.sel::after{content:"✓";position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:#3ddc84;color:#04050f;font-weight:900;display:grid;place-items:center}
+.tr-grid .tile.off{opacity:.35;pointer-events:none}
+.tr-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.tr-chip{display:inline-flex;align-items:center;gap:.3rem;background:#ffffff14;border:1px solid #ffffff2c;border-radius:999px;padding:.15rem .6rem .15rem .2rem;font-size:.85rem;text-transform:capitalize}
+.tr-chip img{width:34px;height:34px;image-rendering:pixelated}
+.tr-chip.has{border-color:#3ddc84}
+.tr-deal{display:flex;align-items:center;justify-content:center;gap:clamp(.6rem,3vw,2rem);flex-wrap:wrap;margin:.4rem 0}
+.tr-card{position:relative;width:min(170px,40vw);aspect-ratio:.716;flex-shrink:0}
+.tr-card .cd{cursor:default}
+.tr-arrow{font-size:2rem;color:#3ddc84;animation:trA 1.6s ease-in-out infinite}
+@keyframes trA{50%{transform:scale(1.2)}}
+.tr-q{display:grid;place-items:center;border-radius:18px;border:3px dashed #ffffff40;font-size:3rem;color:#ffffff70;background:#ffffff08}
+.tr-code{font:900 2.3rem/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;text-align:center;padding:.6rem;border-radius:16px;background:#ffffff12;border:1px solid #ffffff28;-webkit-user-select:all;user-select:all}
+.tr-qr{display:block;width:170px;height:170px;margin:.4rem auto;border-radius:14px;background:#fff;padding:6px}
+.tr-wait{display:flex;align-items:center;gap:.6rem;justify-content:center;color:#aab1d8}
+.tr-wait i{width:12px;height:12px;border-radius:50%;background:#3ddc84;animation:trP 1.2s ease-in-out infinite}
+@keyframes trP{50%{opacity:.25;transform:scale(.6)}}
+.tr-list{display:flex;flex-direction:column;gap:.5rem}
+.tr-item{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.45rem .6rem;border-radius:14px;background:#ffffff0a}
+.tr-item img{width:44px;height:44px;image-rendering:pixelated}
+.tr-item .grow{flex:1;min-width:10rem;font-size:.9rem}
+.tr-item .btn{padding:.35rem .7rem;font-size:.82rem}
+.tr-tag{font-size:.72rem;font-weight:800;padding:.1rem .5rem;border-radius:999px;background:#ffffff1c}
+.tr-tag.open{background:#3ddc8433;color:#8ff0bd}
+.tr-swap{position:relative;height:calc(min(200px,44vw) * 1.62 + 24px);display:flex;align-items:center;justify-content:center;margin-top:1rem}
+.tr-swap .tr-card{position:absolute;width:min(200px,44vw);transition:transform .9s cubic-bezier(.6,-.2,.3,1.2),opacity .7s}
+.tr-swap .a{transform:translateX(-58%) rotate(-6deg)}
+.tr-swap .b{transform:translateX(58%) rotate(6deg)}
+.tr-swap.cross .a{transform:translateX(180%) scale(.4) rotate(40deg);opacity:0}
+.tr-swap.cross .b{transform:translateX(0) scale(1.12)}
+.tr-swap .burst{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px;border-radius:50%;pointer-events:none;opacity:0;background:repeating-conic-gradient(#3ddc8400 0 8deg,#3ddc8466 8deg 12deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%)}
+.tr-swap.shown .burst{opacity:1;animation:raysT 10s linear infinite}
+.tr-swap.shown.r4 .burst{background:repeating-conic-gradient(#ffd23f00 0 8deg,#ffd23f88 8deg 12deg)}
+.tr-done{text-align:center}
+.tr-done h2{margin:.2rem 0;font-size:clamp(1.4rem,5vw,2rem)}
+.tr-note{font-size:.8rem;color:#aab1d8}
 /* collection complète */
 .cl-master{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 1rem;border-radius:16px;background:linear-gradient(120deg,#d8981a55,#fff1b02e,#e9b23a55);border:1px solid #ffd23f;color:#fff6c8}
 #fin{position:fixed;inset:0;z-index:70;overflow:hidden;background:#020106;color:#fff;display:none;touch-action:none}
@@ -409,6 +465,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <button type="button" class="icon" id="bQuiz" title="Quiz (Q)">🎯 <span class="lbl">Quiz</span><span class="badge" id="quizCount" hidden>0</span></button>
     <button type="button" class="icon" id="bBooster" title="Ouvrir un booster (B)">🎴 <span class="lbl">Booster</span></button>
     <button type="button" class="icon" id="bCol" title="Ma collection (L)">📚 <span class="lbl">Collection</span><span class="badge" id="colCount" hidden>0</span></button>
+    <button type="button" class="icon" id="bTrade" title="Échanger avec un ami (E)">🤝 <span class="lbl">Échanger</span><span class="badge" id="trCount" hidden>0</span></button>
     <button type="button" class="icon" id="bTeam" title="Mon équipe">👥 <span class="lbl">Équipe</span><span class="badge" id="teamCount">0</span></button>
     <button type="button" class="icon" id="bTheme" title="Thème clair ou sombre">☾</button>
     <button type="button" class="icon" id="bMotion" title="Animations 4D">4D</button>
@@ -527,6 +584,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
   <div class="ov-bar">
     <span class="ov-title">📚 Ma collection</span>
     <span class="sp"></span>
+    <button type="button" class="btn" id="clTrade" title="Échanger avec un ami">🤝 <span class="lbl">Échanger</span></button>
     <button type="button" class="btn" id="clSync" title="Synchroniser mes appareils">☁️ <span class="lbl">Synchroniser</span></button>
     <button type="button" class="btn go" id="clBooster" title="Ouvrir un booster">🎴 <span class="lbl">Ouvrir un booster</span></button>
     <button type="button" class="icon" id="clClose" aria-label="Fermer">✕</button>
@@ -541,6 +599,15 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%}
     <button type="button" data-f="shiny">✦ Chromatiques</button>
   </div>
   <div class="cl-grid" id="clGrid"></div>
+</div>
+<div id="tr" class="ov" hidden>
+  <div class="ov-bar">
+    <button type="button" class="icon" id="trBack" aria-label="Retour" hidden>←</button>
+    <span class="ov-title">🤝 Échanges entre amis</span>
+    <span class="sp"></span>
+    <button type="button" class="icon" id="trClose" aria-label="Fermer">✕</button>
+  </div>
+  <div class="tr-body" id="trBody"></div>
 </div>
 <div id="fin" aria-hidden="true">
   <canvas id="finCv"></canvas>
@@ -1361,6 +1428,10 @@ var TRAINER = {{ .Name }};
   ];
   var PACKS = [["#ff5e3a","#ffb03a",6],["#2f80ff","#33d6ff",9],["#2fbf71","#b6f03a",3],["#ffcc00","#ff7a00",25],["#8a5cff","#ff5ec8",150],["#00c2a8","#2f6bff",384],["#ff3d71","#7c5cff",249]];
   var col = store.get("col", {}), boosters = store.get("boosters", 0);
+  /* échanges : cartes reçues / données (tenues par le serveur) → nombre réel = boosters + reçues − données */
+  var recv = store.get("recv", {}), given = store.get("given", {}), tlog = store.get("tlog", []);
+  function cnt(id) { var e = col[id]; return (e ? e[0] : 0) + (recv[id] || 0) - (given[id] || 0); }
+  function has(id) { return cnt(id) > 0; }
   var bxTok = 0, bxTimers = [], bxCards = [], bxState = "", bxPk = null, bxHint = null, bxPending = null;
 
   /* ---- sons synthétisés (aucun fichier à charger) ---- */
@@ -1466,7 +1537,7 @@ var TRAINER = {{ .Name }};
     for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i].name;
     return "Pokémon n°" + id;
   }
-  function ownedCount() { return Object.keys(col).length; }
+  function ownedCount() { var n = 0; for (var k in col) if (has(k)) n++; return n; }
   function updateColBadge() { var n = ownedCount(); $("colCount").textContent = (all.length >= 10 && n >= all.length) ? "👑" : n; $("colCount").hidden = !n; }
   function rollRarity(min) {
     var pool = []; for (var i = min; i < RAR.length; i++) pool.push(i);
@@ -1484,10 +1555,31 @@ var TRAINER = {{ .Name }};
     do { id = 1 + Math.floor(Math.random() * max); } while ((LEGEND.has(id) || taken[id]) && ++tries < 50);
     return id;
   }
+  /* coup de pouce : plus la collection est avancée, plus on tombe sur des cartes manquantes */
+  function missingIds() {
+    var max = bxMax(), m = [];
+    for (var i = 1; i <= max; i++) if (!has(i)) m.push(i);
+    return m;
+  }
   function rollCards() {
-    var cards = [], taken = {};
+    var cards = [], taken = {}, miss = missingIds(), max = bxMax();
+    var prog = max ? 1 - miss.length / max : 0;
+    var pNew = 0.08 + 0.5 * Math.pow(prog, 3);          // 8 % au début → ~58 % à la fin
+    var guarantee = miss.length > 0 && miss.length <= 30; // les 30 dernières : au moins 1 nouvelle par booster
+    var gotNew = false;
     for (var i = 0; i < 5; i++) {
-      var r = i === 4 ? rollRarity(2) : rollRarity(0), id = pickMon(r, taken);
+      var r = i === 4 ? rollRarity(2) : rollRarity(0), id = 0;
+      var force = guarantee && i === 4 && !gotNew;
+      if (miss.length && (force || Math.random() < pNew)) {
+        var cand = miss.filter(function (m) { return !taken[m]; });
+        if (cand.length) {
+          id = cand[Math.floor(Math.random() * cand.length)];
+          if (LEGEND.has(id)) r = 4;                        // une légendaire garde son animation
+          else if (r === 4) r = i === 4 ? 3 : 2;
+        }
+      }
+      if (!id) id = pickMon(r, taken);
+      if (!has(id)) gotNew = true;
       taken[id] = 1;
       cards.push({ id: id, r: r, shiny: Math.random() < 1 / 32 });
     }
@@ -1498,7 +1590,7 @@ var TRAINER = {{ .Name }};
     var before = ownedCount();
     cards.forEach(function (c) {
       var e = col[c.id];
-      c.isNew = !e;
+      c.isNew = !has(c.id);
       if (!e) e = col[c.id] = [0, 0, 0];
       e[0]++; if (c.shiny) e[1]++; if (c.r > e[2]) e[2] = c.r;
     });
@@ -1511,7 +1603,7 @@ var TRAINER = {{ .Name }};
   /* ---- écran booster : glisser pour découper, une carte à la fois ---- */
   var cutRaf = 0, bxCur = 0, bxStack = null, bxZoom = null, bxDots = null;
   function lockScroll() { document.documentElement.style.overflow = "hidden"; }
-  function unlockScroll() { if ($("bx").hidden && $("cl").hidden && !FIN) document.documentElement.style.overflow = ""; }
+  function unlockScroll() { if ($("bx").hidden && $("cl").hidden && $("tr").hidden && !FIN) document.documentElement.style.overflow = ""; }
   function later(fn, ms) { var t = setTimeout(fn, ms); bxTimers.push(t); return t; }
   function clearBx() {
     bxTimers.forEach(clearTimeout); bxTimers = []; bxTok++;
@@ -1524,6 +1616,7 @@ var TRAINER = {{ .Name }};
     if (dlg.open) closeModal();
     $("cl").hidden = true;
     $("bx").hidden = false; lockScroll(); sfxCtx();
+    if ($("fxCanvas").parentNode !== $("bx")) $("bx").appendChild($("fxCanvas"));
     newPack();
   }
   function closeBooster() {
@@ -1863,12 +1956,12 @@ var TRAINER = {{ .Name }};
     var q = norm($("clQ").value.trim()), qn = q.replace(/^n°?/, "").replace(/^0+/, ""), g = +$("clGen").value;
     var own = 0, shin = 0, byR = [0, 0, 0, 0, 0], shown = 0;
     clTiles.forEach(function (x) {
-      var id = x.m.id, e = col[id];
+      var id = x.m.id, n = cnt(id), e = n > 0 ? (col[id] || [n, 0, 0]) : null;
       if (e) { own++; if (e[1]) shin++; byR[e[2]]++; }
       x.t.classList.toggle("own", !!e);
       x.t.style.setProperty("--rc", e ? RAR[e[2]].col : "transparent");
       x.sp.textContent = e ? x.m.name : "???";
-      x.cnt.hidden = !e || e[0] < 2; if (e) x.cnt.textContent = "×" + e[0];
+      x.cnt.hidden = !e || n < 2; if (e) x.cnt.textContent = "×" + n;
       x.sh.hidden = !(e && e[1]);
       var ok = (!g || (id >= GENS[g - 1] && id < GENS[g])) &&
         (clFilter === "all" || (clFilter === "own" && e) || (clFilter === "miss" && !e) || (clFilter === "shiny" && e && e[1])) &&
@@ -1924,6 +2017,11 @@ var TRAINER = {{ .Name }};
       else if (e.key === " " && !inInput) { e.preventDefault(); if (!FIN.shown) finSkip(); }
       return;
     }
+    if (!$("tr").hidden && !dlg.open) {
+      e.stopImmediatePropagation();
+      if (e.key === "Escape") { e.preventDefault(); trGoBack(); }
+      return;
+    }
     var bxOpen = !$("bx").hidden, clOpen = !$("cl").hidden;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (!bxOpen && !clOpen) {
@@ -1931,6 +2029,7 @@ var TRAINER = {{ .Name }};
       var k = e.key.toLowerCase();
       if (k === "b") { e.preventDefault(); e.stopImmediatePropagation(); openBooster(); }
       else if (k === "l") { e.preventDefault(); e.stopImmediatePropagation(); openCollection(); }
+      else if (k === "e") { e.preventDefault(); e.stopImmediatePropagation(); openTrade(); }
       return;
     }
     if (dlg.open) return;
@@ -1978,6 +2077,9 @@ var TRAINER = {{ .Name }};
   function applySave(d) {
     if (!d || typeof d !== "object") return;
     if (d.col && typeof d.col === "object") col = d.col;
+    if (d.recv && typeof d.recv === "object") { recv = d.recv; store.set("recv", recv); }
+    if (d.given && typeof d.given === "object") { given = d.given; store.set("given", given); }
+    if (Array.isArray(d.log)) { tlog = d.log; store.set("tlog", tlog); setTimeout(tradeNews, 300); }
     boosters = Math.max(boosters, d.boosters || 0);
     if (Array.isArray(d.badges)) earned = d.badges.slice();
     best = Math.max(best, d.best || 0);
@@ -1985,6 +2087,7 @@ var TRAINER = {{ .Name }};
     store.set("col", col); store.set("boosters", boosters); store.set("badges", earned);
     store.set("best", best); store.set("total", totalOk);
     updateColBadge(); updateQuizCount();
+    if (!$("cl").hidden && clBuilt) updateCollection();
     setTimeout(checkCompletion, 400);
   }
   function syncNow(silent) {
@@ -2077,6 +2180,423 @@ var TRAINER = {{ .Name }};
   $("bx").addEventListener("dblclick", function (e) { e.preventDefault(); });
   setSyncState(syncState);
 
+  /* =================== ÉCHANGES ENTRE AMIS =================== */
+  /* 1 carte contre 1 carte. La carte proposée est mise de côté sur le serveur jusqu'à
+     l'acceptation (ou l'annulation / 7 jours). Partage par code, lien ou QR code. */
+  var trView = null, trPoll = 0, trStack = [], trOpenN = store.get("topen", 0), trBusy = false;
+  function trName() { return store.get("tname", "") || TRAINER || store.get("dipName", "") || ""; }
+  function trApi(q, body) {
+    return fetch(BASE + "trade?" + q, body === undefined ? { cache: "no-store" } :
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var d = null; try { d = JSON.parse(t); } catch (e) {}
+          return { ok: r.ok, status: r.status, data: d, msg: t.trim() };
+        });
+      });
+  }
+  /* il faut une sauvegarde en ligne pour échanger : on la crée si besoin, et on attend qu'elle soit à jour */
+  function trReady() {
+    if (!syncCode) { syncCode = genCode(); store.set("sync", syncCode); toast("☁️ Sauvegarde en ligne activée (nécessaire pour échanger)"); }
+    return new Promise(function (res) {
+      (function wait() { if (syncBusy) setTimeout(wait, 120); else syncNow(true).then(res); })();
+    });
+  }
+  function trErr(r) {
+    var m = { "not owned": "Tu n'as plus cette carte (synchronise tes appareils)", "own trade": "C'est ton propre échange : envoie le code à un ami !",
+      "not wanted": "Cette carte n'est pas demandée", "too many open trades": "10 échanges en attente maximum : annules-en un",
+      "not found": "Code d'échange inconnu", "unknown player": "Sauvegarde introuvable, réessaie" };
+    toast(m[r.msg] || (r.status ? "Échange impossible (" + r.status + ")" : "Serveur injoignable"));
+  }
+  function setTrBadge() { $("trCount").textContent = trOpenN; $("trCount").hidden = !trOpenN; }
+  function openTrade(view) {
+    if (all.length < 10) { toast("Le Pokédex est encore en chargement…"); return; }
+    if (dlg.open) closeModal();
+    if (!$("bx").hidden) closeBooster();
+    $("tr").hidden = false; lockScroll(); sfxCtx();
+    trStack = [];
+    (view || trHome)();
+  }
+  function closeTrade() {
+    clearInterval(trPoll); trPoll = 0; trView = null; trStack = [];
+    $("tr").hidden = true; $("trBody").replaceChildren();
+    if ($("fxCanvas").parentNode !== $("bx")) $("bx").appendChild($("fxCanvas"));
+    unlockScroll();
+  }
+  function trGo(fn, push) {
+    clearInterval(trPoll); trPoll = 0;
+    if (push && trView) trStack.push(trView);
+    trView = fn;
+    $("trBack").hidden = !trStack.length;
+    $("trBody").scrollTop = 0;
+    fn();
+  }
+  function trGoBack() {
+    if (trStack.length) { clearInterval(trPoll); trPoll = 0; trView = trStack.pop(); $("trBack").hidden = !trStack.length; trView(); }
+    else closeTrade();
+  }
+  $("trBack").onclick = function () { SND.click(); trGoBack(); };
+  $("trClose").onclick = closeTrade;
+  $("bTrade").onclick = function () { openTrade(); };
+  $("clTrade").onclick = function () { openTrade(); };
+  function trPage() { var w = el("div", "tr-wrap"); $("trBody").replaceChildren(w); return w; }
+  function trCard(id, r, isNew, down) {
+    var w = el("div", "tr-card"), c = cardEl({ id: id, r: r || 0, shiny: false, isNew: !!isNew }, true);
+    if (down) c.classList.add("down");
+    w.appendChild(c);
+    c.addEventListener("pointermove", function (e) { tilt(c, e); });
+    c.addEventListener("pointerleave", function () { untilt(c); });
+    return w;
+  }
+  function trQ() { var w = el("div", "tr-card"), q = el("div", "tr-q", "?"); q.style.position = "absolute"; q.style.inset = "0"; w.appendChild(q); return w; }
+  function mini(id) { var i = el("img"); i.alt = ""; i.draggable = false; i.loading = "lazy"; i.src = SPR + id + ".png"; i.onerror = function () { i.style.visibility = "hidden"; }; return i; }
+  function trChip(id, cls) { var c = el("span", "tr-chip" + (cls ? " " + cls : "")); c.appendChild(mini(id)); c.appendChild(document.createTextNode(monName(id))); return c; }
+  function rarOf(id) { return col[id] ? col[id][2] : 0; }
+
+  /* grille de cartes avec recherche (réutilise le style de la collection) */
+  function trGrid(ids, o) {
+    var box = el("div"), bar = el("div", "tr-row"), q = document.createElement("input");
+    q.type = "search"; q.className = "tr-in"; q.placeholder = "Rechercher un Pokémon ou un numéro"; q.style.flex = "1";
+    bar.appendChild(q); if (o.extra) bar.appendChild(o.extra); box.appendChild(bar);
+    var g = el("div", "tr-grid"), tiles = [];
+    var f = document.createDocumentFragment();
+    ids.forEach(function (id) {
+      var t = el("div", "tile own" + (o.want ? " want" : "")); t.dataset.id = id;
+      t.style.setProperty("--rc", o.want ? "#8a93c4" : RAR[rarOf(id)].col);
+      t.appendChild(mini(id)); t.appendChild(el("small", "", "N°" + pad(id))); t.appendChild(el("span", "", monName(id)));
+      var n = cnt(id); if (!o.want && n > 1) t.appendChild(el("i", "cnt", "×" + n));
+      if (o.sel && o.sel.indexOf(id) >= 0) t.classList.add("sel");
+      f.appendChild(t); tiles.push({ t: t, id: id, s: norm(monName(id)) });
+    });
+    g.appendChild(f); box.appendChild(g);
+    var empty = el("p", "tr-note", o.empty || "Aucune carte"); empty.hidden = ids.length > 0; box.appendChild(empty);
+    q.oninput = function () {
+      var v = norm(q.value.trim()), vn = v.replace(/^n°?/, "").replace(/^0+/, ""), shown = 0;
+      tiles.forEach(function (x) { var ok = !v || String(x.id) === vn || x.s.indexOf(v) >= 0; x.t.hidden = !ok; if (ok) shown++; });
+      empty.hidden = shown > 0;
+    };
+    g.addEventListener("click", function (e) { var t = e.target.closest(".tile"); if (t) { SND.click(); o.pick(+t.dataset.id, t); } });
+    return box;
+  }
+  function myCards() {
+    var ids = [];
+    for (var k in col) if (has(k)) ids.push(+k);
+    return ids.sort(function (a, b) { return (cnt(b) > 1) - (cnt(a) > 1) || a - b; });
+  }
+
+  /* ---- accueil ---- */
+  function trHome() {
+    trView = trHome; $("trBack").hidden = true; trStack = [];
+    var w = trPage();
+    var nm = el("div", "tr-box tr-row");
+    nm.appendChild(el("b", "", "Ton pseudo :"));
+    var ni = document.createElement("input"); ni.className = "tr-in"; ni.maxLength = 22; ni.placeholder = "Ex. Romain"; ni.value = trName(); ni.autocomplete = "off";
+    ni.oninput = function () { store.set("tname", ni.value.trim()); };
+    nm.appendChild(ni); nm.appendChild(el("span", "tr-note", "Ton ami verra ce nom."));
+    w.appendChild(nm);
+    var home = el("div", "tr-home");
+    var a = el("div", "tr-box tr-big");
+    a.appendChild(el("span", "em", "🎁")); a.appendChild(el("h3", "", "Proposer un échange"));
+    a.appendChild(el("p", "muted", "Choisis une carte à donner et ce que tu veux en retour. Tu reçois un code à envoyer à ton ami."));
+    a.appendChild(btn("➕ Nouvelle proposition", function () { trStartOffer(); }, "btn go"));
+    var b = el("div", "tr-box tr-big");
+    b.appendChild(el("span", "em", "🔑")); b.appendChild(el("h3", "", "Un ami t'a envoyé un code ?"));
+    b.appendChild(el("p", "muted", "Entre les 6 caractères (ou ouvre simplement le lien qu'il t'a envoyé)."));
+    var row = el("div", "tr-row"), ci = document.createElement("input");
+    ci.className = "tr-in code"; ci.maxLength = 7; ci.placeholder = "ABC123"; ci.autocomplete = "off"; ci.setAttribute("aria-label", "Code d'échange");
+    var go = btn("Voir l'échange", function () {
+      var c = ci.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (c.length !== 6) { toast("Le code fait 6 caractères"); return; }
+      trGo(function () { trShow(c); }, true);
+    }, "btn go");
+    ci.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+    row.appendChild(ci); row.appendChild(go); b.appendChild(row);
+    home.appendChild(a); home.appendChild(b); w.appendChild(home);
+    var lst = el("div", "tr-box");
+    lst.appendChild(el("h3", "", "Mes échanges"));
+    var L = el("div", "tr-list"); L.appendChild(el("p", "tr-note", syncCode ? "Chargement…" : "Aucun échange pour l'instant."));
+    lst.appendChild(L); w.appendChild(lst);
+    if (syncCode) trApi("action=mine&sync=" + syncCode).then(function (r) { if (trView === trHome) trFillList(L, r.ok && Array.isArray(r.data) ? r.data : []); }, function () { L.replaceChildren(el("p", "tr-note", "Serveur injoignable.")); });
+  }
+  function trFillList(L, list) {
+    L.replaceChildren();
+    trOpenN = list.filter(function (t) { return t.status === "open"; }).length; store.set("topen", trOpenN); setTrBadge();
+    var hist = tlog.filter(function (l) { return l.k === "done" && l.role === "to"; }).slice(-8).reverse();
+    if (!list.length && !hist.length) { L.appendChild(el("p", "tr-note", "Aucun échange pour l'instant.")); return; }
+    list.forEach(function (t) {
+      var it = el("div", "tr-item");
+      it.appendChild(mini(t.offer));
+      var g = el("div", "grow");
+      var tag = { open: ["En attente", "open"], done: ["Terminé", ""], cancel: ["Annulé", ""], expired: ["Expiré", ""] }[t.status] || [t.status, ""];
+      g.appendChild(el("span", "tr-tag " + tag[1], tag[0])); g.appendChild(document.createTextNode(" Tu donnes " + monName(t.offer)));
+      if (t.status === "done") g.appendChild(document.createTextNode(" → reçu " + monName(t.give) + " de " + t.to));
+      else if (t.status === "open") g.appendChild(document.createTextNode(t.want.length ? " contre " + t.want.map(monName).join(" / ") : " contre la carte de ton choix"));
+      it.appendChild(g);
+      if (t.status === "done") it.appendChild(mini(t.give));
+      if (t.status === "open") {
+        it.appendChild(btn("📤 Partager", function () { trGo(function () { trShare(t); }, true); }, "btn go"));
+        it.appendChild(btn("Annuler", function () { trCancel(t.code); }));
+      }
+      L.appendChild(it);
+    });
+    hist.forEach(function (l) {
+      var it = el("div", "tr-item"); it.appendChild(mini(l.gave));
+      var g = el("div", "grow"); g.appendChild(el("span", "tr-tag", "Terminé"));
+      g.appendChild(document.createTextNode(" Tu as donné " + monName(l.gave) + " à " + l.with + " → reçu " + monName(l.got)));
+      it.appendChild(g); it.appendChild(mini(l.got)); L.appendChild(it);
+    });
+  }
+  function trCancel(code) {
+    if (trBusy) return; trBusy = true;
+    trReady().then(function () { return trApi("action=cancel&code=" + code + "&sync=" + syncCode, {}); })
+      .then(function (r) {
+        trBusy = false;
+        if (r.data && r.data.save) applySave(r.data.save);
+        if (r.ok) { toast("↩️ Échange annulé : ta carte est revenue"); SND.whoosh(); } else trErr(r);
+        trGo(trHome);
+      }, function () { trBusy = false; trErr({}); });
+  }
+
+  /* ---- 1. choisir la carte à donner ---- */
+  var trDraft = null;
+  function trStartOffer() {
+    if (!trName()) { toast("Choisis d'abord ton pseudo"); var i = document.querySelector("#trBody .tr-in"); if (i) i.focus(); return; }
+    trDraft = { offer: 0, want: [] };
+    trGo(trPickOffer, true);
+  }
+  function trPickOffer() {
+    var w = trPage(), ids = myCards();
+    var hd = el("div", "tr-box");
+    hd.appendChild(el("div", "tr-steps")).innerHTML = "<b>1. Carte à donner</b> › 2. Ce que tu veux › 3. Envoyer à ton ami";
+    hd.appendChild(el("h3", "", "Quelle carte veux-tu donner ?"));
+    hd.appendChild(el("p", "muted", "Tes doubles sont affichés en premier (×2, ×3…)."));
+    hd.appendChild(trGrid(ids, { empty: "Tu n'as encore aucune carte : ouvre des boosters !", pick: function (id) {
+      if (cnt(id) < 2 && !confirm("C'est ton seul exemplaire de " + monName(id) + ". Le proposer quand même ?")) return;
+      trDraft.offer = id; trGo(trPickWant, true);
+    } }));
+    w.appendChild(hd);
+  }
+  /* ---- 2. ce que je veux en échange ---- */
+  function trPickWant() {
+    var w = trPage(), d = trDraft;
+    var hd = el("div", "tr-box");
+    hd.appendChild(el("div", "tr-steps")).innerHTML = "1. Carte à donner › <b>2. Ce que tu veux</b> › 3. Envoyer à ton ami";
+    var deal = el("div", "tr-deal"); deal.appendChild(trCard(d.offer, rarOf(d.offer))); deal.appendChild(el("span", "tr-arrow", "⇄"));
+    var right = el("div", "tr-chips"); right.style.maxWidth = "320px"; deal.appendChild(right);
+    hd.appendChild(deal);
+    var go = btn("", function () { trCreate(); }, "btn go");
+    function refresh() {
+      right.replaceChildren();
+      if (!d.want.length) right.appendChild(el("span", "tr-chip", "🎁 Ton ami choisit la carte"));
+      d.want.forEach(function (id) { right.appendChild(trChip(id)); });
+      go.textContent = d.want.length ? "✅ Créer l'échange (" + d.want.length + " carte" + (d.want.length > 1 ? "s" : "") + " acceptée" + (d.want.length > 1 ? "s" : "") + ")" : "✅ Créer l'échange (n'importe quelle carte)";
+    }
+    var row = el("div", "tr-row"); row.style.justifyContent = "center"; row.appendChild(go); hd.appendChild(row);
+    w.appendChild(hd);
+    var pk = el("div", "tr-box");
+    pk.appendChild(el("h3", "", "Que veux-tu en échange ?"));
+    pk.appendChild(el("p", "muted", "Coche jusqu'à 5 Pokémon : ton ami devra t'en donner un. Sans rien cocher, il choisit lui-même."));
+    var miss = []; for (var i = 1; i <= bxMax(); i++) if (!has(i) && i !== d.offer) miss.push(i);
+    var allIds = all.map(function (m) { return m.id; }).filter(function (x) { return x !== d.offer; }).sort(function (a, b) { return a - b; });
+    var holder = el("div"), onlyMiss = true;
+    var tog = btn("Afficher tout le Pokédex", function () { onlyMiss = !onlyMiss; tog.textContent = onlyMiss ? "Afficher tout le Pokédex" : "Seulement mes manquantes"; draw(); });
+    function draw() {
+      holder.replaceChildren(trGrid(onlyMiss ? miss : allIds, { want: true, sel: d.want, extra: tog, empty: "Tu as déjà tout !", pick: function (id, t) {
+        var k = d.want.indexOf(id);
+        if (k >= 0) { d.want.splice(k, 1); t.classList.remove("sel"); }
+        else if (d.want.length >= 5) { toast("5 Pokémon maximum"); return; }
+        else { d.want.push(id); t.classList.add("sel"); }
+        refresh();
+      } }));
+    }
+    draw(); pk.appendChild(holder); w.appendChild(pk);
+    refresh();
+  }
+  function trCreate() {
+    if (trBusy) return; trBusy = true;
+    var d = trDraft;
+    trReady().then(function () { return trApi("action=create&sync=" + syncCode, { from: trName(), offer: d.offer, want: d.want }); })
+      .then(function (r) {
+        trBusy = false;
+        if (r.data && r.data.save) applySave(r.data.save);
+        if (!r.ok) { trErr(r); return; }
+        trOpenN++; store.set("topen", trOpenN); setTrBadge();
+        SND.reveal(2);
+        trStack = [trHome]; trGo(function () { trShare(r.data.trade); });
+      }, function () { trBusy = false; trErr({}); });
+  }
+  /* ---- 3. partager le code et attendre ---- */
+  function trLink(code) { return location.origin + location.pathname + "#trade=" + code; }
+  function trShare(t) {
+    var w = trPage(), url = trLink(t.code);
+    var hd = el("div", "tr-box");
+    hd.appendChild(el("div", "tr-steps")).innerHTML = "1. Carte à donner › 2. Ce que tu veux › <b>3. Envoyer à ton ami</b>";
+    var deal = el("div", "tr-deal"); deal.appendChild(trCard(t.offer, t.offerR)); deal.appendChild(el("span", "tr-arrow", "⇄"));
+    if (t.want.length) { var ch = el("div", "tr-chips"); ch.style.maxWidth = "320px"; t.want.forEach(function (id) { ch.appendChild(trChip(id)); }); deal.appendChild(ch); }
+    else deal.appendChild(trQ());
+    hd.appendChild(deal);
+    w.appendChild(hd);
+    var sh = el("div", "tr-box");
+    sh.appendChild(el("h3", "", "Envoie ce code à ton ami"));
+    sh.appendChild(el("div", "tr-code", t.code));
+    var qr = el("img", "tr-qr"); qr.alt = "QR code de l'échange"; qr.onerror = function () { qr.remove(); };
+    qr.src = "https://api.qrserver.com/v1/create-qr-code/?size=170x170&margin=8&data=" + encodeURIComponent(url);
+    sh.appendChild(qr);
+    var row = el("div", "tr-row"); row.style.justifyContent = "center";
+    row.appendChild(btn("📤 Envoyer le lien", function () {
+      var txt = trName() + " te propose un échange Pokédex 4D : " + monName(t.offer) + " ! Code " + t.code;
+      if (navigator.share) navigator.share({ title: "Échange Pokédex 4D", text: txt, url: url }).catch(function () {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(txt + " → " + url).then(function () { toast("🔗 Lien copié : colle-le à ton ami"); }, function () { toast(url); });
+      else toast(url);
+    }, "btn go"));
+    row.appendChild(btn("📋 Copier le code", function () { if (navigator.clipboard) navigator.clipboard.writeText(t.code).then(function () { toast("Code copié"); }); }));
+    row.appendChild(btn("Annuler l'échange", function () { trCancel(t.code); }));
+    sh.appendChild(row);
+    var wt = el("p", "tr-wait"); wt.appendChild(el("i")); wt.appendChild(document.createTextNode("En attente de ton ami… (valable 7 jours, ta carte est mise de côté)"));
+    sh.appendChild(wt);
+    w.appendChild(sh);
+    var me = trView;
+    trPoll = setInterval(function () {
+      if (document.visibilityState !== "visible") return;
+      trApi("code=" + t.code + "&sync=" + syncCode).then(function (r) {
+        if (trView !== me || !r.ok || !r.data || r.data.status === "open") return;
+        clearInterval(trPoll); trPoll = 0;
+        trOpenN = Math.max(0, trOpenN - 1); store.set("topen", trOpenN); setTrBadge();
+        if (r.data.status === "done") syncNow(true).then(function () { trMarkSeen(t.code); trDone(r.data.offer, r.data.offerR, r.data.give, r.data.giveR, r.data.to, "from"); });
+        else trGo(trHome);
+      }, function () {});
+    }, 3000);
+  }
+
+  /* ---- côté ami : voir et accepter ---- */
+  function trShow(code) {
+    var w = trPage(); w.appendChild(el("p", "tr-wait", "Chargement de l'échange…"));
+    trApi("code=" + code + (syncCode ? "&sync=" + syncCode : "")).then(function (r) {
+      if (!r.ok) { trErr(r); w.replaceChildren(el("p", "tr-note", "Échange introuvable.")); return; }
+      var t = r.data;
+      if (t.mine && t.status === "open") { trShare(t); return; }
+      if (t.status !== "open") {
+        w.replaceChildren();
+        var bx = el("div", "tr-box tr-done");
+        bx.appendChild(el("h2", "", { done: "Cet échange a déjà eu lieu", cancel: "Échange annulé", expired: "Échange expiré" }[t.status] || "Échange fermé"));
+        bx.appendChild(el("p", "muted", t.status === "done" ? t.from + " a échangé " + monName(t.offer) + " avec " + t.to + "." : "Demande à " + t.from + " de t'envoyer un nouveau code."));
+        bx.appendChild(btn("Retour", function () { trGo(trHome); }, "btn go"));
+        w.appendChild(bx); return;
+      }
+      trAccept(t);
+    }, function () { trErr({}); });
+  }
+  function trAccept(t) {
+    var w = trPage(), pick = 0;
+    var hd = el("div", "tr-box");
+    hd.appendChild(el("h3", "", "🎁 " + t.from + " te propose un échange !"));
+    var deal = el("div", "tr-deal"), mine = el("div"); mine.appendChild(trQ());
+    deal.appendChild(trCard(t.offer, t.offerR, !has(t.offer))); deal.appendChild(el("span", "tr-arrow", "⇄")); deal.appendChild(mine);
+    hd.appendChild(deal);
+    hd.appendChild(el("p", "muted", has(t.offer) ? "Tu as déjà " + monName(t.offer) + " (×" + cnt(t.offer) + ")." : "✨ Tu n'as pas encore " + monName(t.offer) + " : ce sera une nouvelle carte !"));
+    var nmr = el("div", "tr-row"), ni = document.createElement("input");
+    ni.className = "tr-in"; ni.maxLength = 22; ni.placeholder = "Ton pseudo"; ni.value = trName(); ni.oninput = function () { store.set("tname", ni.value.trim()); };
+    nmr.appendChild(el("b", "", "Ton pseudo :")); nmr.appendChild(ni); hd.appendChild(nmr);
+    var go = btn("Choisis la carte que tu donnes", function () {
+      if (!pick) { toast("Choisis d'abord la carte à donner"); return; }
+      if (!trName()) { toast("Entre ton pseudo"); ni.focus(); return; }
+      trDoAccept(t, pick);
+    }, "btn go");
+    go.disabled = true;
+    var row = el("div", "tr-row"); row.style.justifyContent = "center"; row.appendChild(go); hd.appendChild(row);
+    w.appendChild(hd);
+    var pk = el("div", "tr-box");
+    var ids = myCards();
+    if (t.want.length) {
+      pk.appendChild(el("h3", "", t.from + " veut une de ces cartes :"));
+      var ch = el("div", "tr-chips"); t.want.forEach(function (id) { ch.appendChild(trChip(id, has(id) ? "has" : "")); }); pk.appendChild(ch);
+      ids = ids.filter(function (id) { return t.want.indexOf(id) >= 0; });
+      pk.appendChild(el("p", "muted", ids.length ? "Celles que tu possèdes :" : "😕 Tu n'as aucune de ces cartes pour l'instant. Ouvre des boosters et reviens !"));
+    } else {
+      pk.appendChild(el("h3", "", "Choisis la carte que tu donnes en retour"));
+      pk.appendChild(el("p", "muted", "Tes doubles sont affichés en premier."));
+    }
+    var sel = [];
+    if (ids.length) pk.appendChild(trGrid(ids, { sel: sel, pick: function (id, tile) {
+      pick = id; pk.querySelectorAll(".tile.sel").forEach(function (x) { x.classList.remove("sel"); }); tile.classList.add("sel");
+      mine.replaceChildren(trCard(id, rarOf(id)));
+      go.disabled = false; go.textContent = "🤝 Échanger " + monName(id) + " contre " + monName(t.offer);
+      if (innerWidth < 700) hd.scrollIntoView({ behavior: "smooth" });
+    } }));
+    w.appendChild(pk);
+  }
+  function trDoAccept(t, give) {
+    if (trBusy) return;
+    if (cnt(give) < 2 && !confirm("C'est ton seul exemplaire de " + monName(give) + ". Échanger quand même ?")) return;
+    trBusy = true;
+    var wasNew = !has(t.offer);
+    trReady().then(function () { return trApi("action=accept&code=" + t.code + "&sync=" + syncCode, { to: trName(), give: give }); })
+      .then(function (r) {
+        trBusy = false;
+        if (r.data && r.data.save) applySave(r.data.save);
+        if (!r.ok) { trErr(r); if (r.status === 409 && r.data && r.data.trade) trGo(function () { trShow(t.code); }); return; }
+        trMarkSeen(t.code);
+        trDone(give, rarOf(give), t.offer, t.offerR, t.from, "to", wasNew);
+      }, function () { trBusy = false; trErr({}); });
+  }
+
+  /* ---- l'animation d'échange ---- */
+  function trDone(gave, gaveR, got, gotR, who, role, wasNew) {
+    if ($("tr").hidden) { $("tr").hidden = false; lockScroll(); }
+    trStack = []; trView = null; $("trBack").hidden = true; clearInterval(trPoll); trPoll = 0;
+    if (wasNew === undefined) wasNew = cnt(got) === 1;
+    var w = trPage(), bx = el("div", "tr-box tr-done");
+    var h = el("h2", "", "Échange en cours…"); bx.appendChild(h);
+    var sub = el("p", "muted", (role === "from" ? who + " a accepté ton échange !" : "Échange avec " + who));
+    bx.appendChild(sub);
+    var sw = el("div", "tr-swap r" + gotR); sw.appendChild(el("div", "burst"));
+    var A = trCard(gave, gaveR), B = trCard(got, gotR, wasNew, true);
+    A.classList.add("a"); B.classList.add("b"); sw.appendChild(A); sw.appendChild(B); bx.appendChild(sw);
+    var act = el("div", "tr-row"); act.style.justifyContent = "center"; act.style.opacity = "0"; act.style.transition = "opacity .5s";
+    act.appendChild(btn("📚 Voir ma collection", function () { closeTrade(); openCollection(); }, "btn go"));
+    act.appendChild(btn("🤝 Autre échange", function () { trGo(trHome); }));
+    act.appendChild(btn("Fermer", closeTrade));
+    bx.appendChild(act); w.appendChild(bx);
+    $("tr").appendChild($("fxCanvas"));
+    var fast = !motion || still;
+    setTimeout(function () { sw.classList.add("cross"); SND.whoosh(); tone(330, 0, 0.5, "sine", 0.12, 990); }, fast ? 50 : 700);
+    setTimeout(function () {
+      B.firstChild.classList.remove("down"); SND.flip();
+      setTimeout(function () {
+        SND.reveal(gotR); if (wasNew) setTimeout(SND.shiny, 250);
+        sw.classList.add("shown");
+        var r = B.getBoundingClientRect();
+        sparks(r.left + r.width / 2, r.top + r.height / 2, gotR >= 3 ? 140 : 80, gotR === 4 ? ["#ffc93c", "#fff6c8", "#ff9f1c"] : ["#3ddc84", "#ffffff", "#7affef", RAR[gotR].col]);
+        h.textContent = wasNew ? "✨ Nouvelle carte : " + monName(got) + " !" : "Tu as reçu " + monName(got) + " !";
+        sub.textContent = "Tu as donné " + monName(gave) + " à " + who + ".";
+        act.style.opacity = "1";
+      }, 450);
+    }, fast ? 300 : 1700);
+  }
+
+  /* ---- notifications : un ami a accepté pendant que tu faisais autre chose ---- */
+  function trMarkSeen(code) { var s = store.get("tseen", []); if (s.indexOf(code) < 0) { s.push(code); store.set("tseen", s.slice(-200)); } }
+  function tradeNews() {
+    var seen = store.get("tseen", null);
+    if (seen === null) { store.set("tseen", tlog.map(function (l) { return l.code; })); return; } // premier passage sur cet appareil
+    var fresh = tlog.filter(function (l) { return l.k === "done" && l.role === "from" && seen.indexOf(l.code) < 0; });
+    if (!fresh.length) return;
+    fresh.forEach(function (l) { trMarkSeen(l.code); });
+    trOpenN = Math.max(0, trOpenN - fresh.length); store.set("topen", trOpenN); setTrBadge();
+    var l = fresh[fresh.length - 1];
+    if ($("bx").hidden && !FIN && !dlg.open) trDone(l.gave, rarOf(l.gave), l.got, rarOf(l.got), l.with, "from");
+    else toast("🤝 " + l.with + " a accepté ton échange : tu as reçu " + monName(l.got) + " !");
+  }
+  /* tant qu'un échange est en attente, on vérifie de temps en temps */
+  setInterval(function () {
+    if (trOpenN > 0 && syncCode && document.visibilityState === "visible" && !syncBusy && $("bx").hidden && !FIN) syncNow(true);
+  }, 20000);
+  setTrBadge();
+  addEventListener("hashchange", function () {
+    var m = location.hash.match(/trade=([A-Za-z0-9]{6})/);
+    if (m) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} var c = m[1].toUpperCase(); openTrade(function () { trStack = [trHome]; trGo(function () { trShow(c); }); }); }
+  });
+
   /* =================== COLLECTION COMPLÈTE : LA GRANDE FINALE =================== */
   var FIN = null, MILES = [10, 25, 50, 75], pendingMiles = [], pendingFinale = false;
   var T_IN = 1.4, T_COL = 7.4, T_BOOM = 8.5, T_TRO = 9.2;
@@ -2114,7 +2634,7 @@ var TRAINER = {{ .Name }};
   }
   function finStats() {
     var sh = 0, leg = 0;
-    Object.keys(col).forEach(function (k) { var e = col[k]; if (e[1]) sh++; if (e[2] === 4) leg++; });
+    Object.keys(col).forEach(function (k) { var e = col[k]; if (!has(k)) return; if (e[1]) sh++; if (e[2] === 4) leg++; });
     return { total: totalCards(), owned: ownedCount(), boosters: boosters, shiny: sh, legend: leg };
   }
   function finName() { return store.get("dipName", "") || TRAINER || "Dresseur"; }
@@ -2478,6 +2998,11 @@ var TRAINER = {{ .Name }};
   var sm = location.hash.match(/sync=([A-Za-z0-9-]+)/);
   if (sm) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} linkCode(sm[1]); }
   else if (syncCode) syncNow(true);
+  var tm = location.hash.match(/trade=([A-Za-z0-9]{6})/);
+  if (tm) {
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    (function wait(n) { if (all.length >= 10 || n > 40) { var c = tm[1].toUpperCase(); openTrade(function () { trStack = [trHome]; trGo(function () { trShow(c); }); }); } else setTimeout(function () { wait(n + 1); }, 150); })(0);
+  }
   if (/finale/.test(location.hash)) {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     (function wait(n) { if (all.length >= 10 || n > 25) playFinale(true); else setTimeout(function () { wait(n + 1); }, 200); })(0);
