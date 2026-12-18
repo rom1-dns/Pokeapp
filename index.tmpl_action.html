@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Action ou Vérité 4D ({{ .Version }})</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--c:#a855f7;--c2:#ec4899;--v:#38bdf8;--a:#fb7185;--ink:#f3eefc;--mute:#a9a0c8;--bg:#0c0618;--glass:rgba(30,20,55,.6);--line:rgba(255,255,255,.13);--k1:rgba(52,34,92,.82);--k2:rgba(16,10,34,.9);color-scheme:dark}
+[data-theme=light]{--ink:#241433;--mute:#6b5d82;--bg:#f3effb;--glass:rgba(255,255,255,.72);--line:rgba(60,40,90,.14);--k1:rgba(255,255,255,.92);--k2:rgba(238,232,250,.95);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:var(--bg);overflow-x:hidden;transition:background .4s}
+#bg{position:fixed;inset:0;z-index:-2;width:100%;height:100%}
+.aura{position:fixed;inset:-20%;z-index:-1;pointer-events:none;opacity:.4;background:radial-gradient(circle at 24% 26%,var(--c),transparent 42%),radial-gradient(circle at 80% 80%,var(--c2),transparent 40%);animation:drift 15s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,-4%) rotate(7deg)}}
+.wrap{width:min(900px,94%);margin:auto;padding-bottom:3rem}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--glass);border-radius:999px;padding:.6rem 1.1rem;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+.btn:hover,.icon:hover{transform:translateY(-2px);box-shadow:0 8px 22px -10px var(--c);border-color:var(--c)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+input{border:1px solid var(--line);border-radius:999px;background:var(--glass);padding:.65rem 1.1rem}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:linear-gradient(var(--bg),transparent);padding:.9rem 0}
+nav .wrap{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding-bottom:0}
+.logo{font-family:Fraunces,serif;font-size:1.5rem;font-weight:900;margin-right:auto;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:.4rem}
+.ver{font-size:.66rem;font-weight:700;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.icon{padding:.5rem .75rem}
+.dotlive{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;margin-right:.3rem;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+h1,h2{font-family:Fraunces,serif;line-height:1.05}
+.screen{animation:rise .5s both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.panel{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:26px;padding:1.6rem;margin-bottom:1.1rem}
+.hello{text-align:center;padding:2rem 1rem 1rem}
+.hello h1{font-size:clamp(2.4rem,7vw,4rem);font-weight:900;background:linear-gradient(100deg,var(--v),var(--c),var(--a),var(--c2));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:300%}}
+.hello p{color:var(--mute);margin-top:.6rem;font-size:1.05rem}
+.addrow{display:flex;gap:.5rem;margin:1.2rem 0}
+.addrow input{flex:1}
+.players{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:.4rem}
+.pchip{display:flex;align-items:center;gap:.5rem;padding:.4rem .5rem .4rem .4rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);animation:pop .4s both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.av{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;font-size:1rem;color:#fff;flex-shrink:0}
+.pchip b{font-weight:600}
+.pchip .me{font-size:.66rem;color:var(--c2);font-weight:800}
+.pchip .x{width:1.5rem;height:1.5rem;padding:0;border-radius:50%;display:grid;place-items:center;font-size:.8rem;border:0;background:transparent;color:var(--mute)}
+.pchip .x:hover{color:var(--a)}
+.muted{color:var(--mute)}
+.seg{display:inline-flex;gap:.25rem;padding:.25rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);flex-wrap:wrap}
+.seg button{border:0;padding:.4rem .9rem;border-radius:999px;background:transparent;font-size:.9rem}
+.seg button.on{background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;font-weight:700}
+.setrow{display:flex;flex-wrap:wrap;gap:1.4rem;align-items:center;margin:.4rem 0}
+.setrow>span{min-width:6.5rem;color:var(--mute);font-size:.9rem}
+.modes{display:flex;flex-wrap:wrap;gap:.5rem}
+.modes label{display:flex;align-items:center;gap:.4rem;padding:.4rem .9rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;user-select:none}
+.modes input{accent-color:var(--c)}
+.big{display:block;width:100%;margin-top:1rem;font-size:1.2rem;font-weight:800;padding:1rem;background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;border:0;text-shadow:0 1px 4px #0006;box-shadow:0 16px 40px -14px var(--c)}
+.big:hover{transform:translateY(-3px)}
+.big:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.onlinebox{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+.qr{width:150px;height:150px;border-radius:14px;background:#fff;padding:6px;flex-shrink:0}
+.room .code{font-family:Fraunces,serif;font-size:2rem;font-weight:900;letter-spacing:.2em;color:var(--c2)}
+.linkrow{display:flex;gap:.4rem;margin-top:.5rem;max-width:420px}
+.linkrow input{flex:1;font-size:.85rem}
+.turn{text-align:center;margin:.5rem 0 1.1rem}
+.turn .who{font-family:Fraunces,serif;font-size:clamp(1.8rem,6vw,3rem);font-weight:900}
+.turn .who .nm{background:linear-gradient(100deg,var(--c),var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.turn small{display:block;color:var(--mute);margin-top:.2rem;letter-spacing:.15em;text-transform:uppercase;font-size:.72rem}
+.stage{perspective:1400px;margin:0 auto 1.2rem;max-width:560px}
+.deck{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.9,.3,1.1);min-height:300px}
+.deck.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;border:1px solid var(--line);box-shadow:0 40px 90px -35px var(--c),inset 0 1px 0 #fff3;padding:2rem 1.8rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,var(--k1),var(--k2))}
+.back{transform:rotateY(180deg)}
+.front .logo-xl{font-size:3.4rem;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.front p{color:var(--mute);margin-top:1rem}
+.kind{font-size:.76rem;letter-spacing:.2em;text-transform:uppercase;font-weight:800;padding:.3rem .9rem;border-radius:999px;margin-bottom:1rem}
+.kind.verite{background:color-mix(in srgb,var(--v) 30%,transparent);color:var(--v)}
+.kind.action{background:color-mix(in srgb,var(--a) 30%,transparent);color:var(--a)}
+.kind.dilemme{background:color-mix(in srgb,var(--c2) 30%,transparent);color:var(--c2)}
+.kind.jamais{background:color-mix(in srgb,var(--c) 32%,transparent);color:var(--c)}
+.kind.gage{background:color-mix(in srgb,#f59e0b 32%,transparent);color:#f59e0b}
+.ctext{font-family:Fraunces,serif;font-size:clamp(1.3rem,3.6vw,1.9rem);font-weight:600;line-height:1.3}
+.dil{display:flex;flex-direction:column;gap:.7rem;width:100%;margin-top:.4rem}
+.dil .opt{padding:.9rem;border-radius:16px;border:1px solid var(--line);background:var(--glass);font-weight:600;font-size:1.05rem}
+.dil .vs{color:var(--mute);font-weight:800;font-size:.8rem;letter-spacing:.2em}
+.timer{margin-top:1.1rem;font-weight:800;font-size:1.3rem;color:var(--c2);font-variant-numeric:tabular-nums}
+.choice{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-bottom:1rem;min-height:3rem;align-items:center}
+.choice .pick{font-size:1.05rem;font-weight:800;padding:.9rem 1.6rem;border:0;color:#fff}
+.pick.v{background:linear-gradient(120deg,var(--v),#0ea5e9)}
+.pick.a{background:linear-gradient(120deg,var(--a),#e11d48)}
+.pick.d{background:linear-gradient(120deg,var(--c2),#be185d)}
+.pick.j{background:linear-gradient(120deg,var(--c),#7c3aed)}
+.pick.rand{background:var(--glass);border:1px solid var(--line);color:var(--ink)}
+.waitmsg{color:var(--mute);font-style:italic}
+.resolve{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.resolve .ok{background:linear-gradient(120deg,#22c55e,#16a34a);color:#fff;border:0;font-weight:800;padding:.8rem 1.6rem}
+.resolve .skip{font-weight:700}
+.board{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-top:1rem}
+.bcard{display:flex;align-items:center;gap:.5rem;padding:.35rem .8rem .35rem .35rem;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:.85rem}
+.bcard .av{width:1.6rem;height:1.6rem;font-size:.8rem}
+.bcard.active{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.bcard i{font-style:normal;color:var(--mute);font-size:.78rem}
+dialog{margin:auto;width:min(480px,94vw);border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,var(--k1),var(--k2));color:var(--ink);padding:1.5rem;box-shadow:0 40px 100px -30px var(--c)}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;align-items:center}
+kbd{display:inline-block;min-width:1.6rem;text-align:center;padding:.1rem .4rem;border-radius:6px;border:1px solid var(--line);background:var(--glass);font-weight:700}
+#join h2{font-family:Fraunces,serif;font-size:1.5rem;margin-bottom:.3rem}
+#join .addrow{margin-top:1rem}
+#toast{position:fixed;left:50%;bottom:1.5rem;transform:translate(-50%,160%);z-index:60;padding:.7rem 1.2rem;border-radius:999px;background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;font-weight:700;box-shadow:0 10px 30px -10px #000;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mute);font-size:.76rem;padding:1.4rem 0 3rem}
+#connecting .panel{text-align:center;max-width:460px;margin:3rem auto}
+.spin{font-size:3.2rem;animation:spin 1.3s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+#connecting h2{font-size:1.5rem;margin:.8rem 0 .3rem}
+#join .addrow{flex-wrap:wrap}
+#join .addrow input{min-width:12rem}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="aura" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#">🎲 Action ou Vérité<span class="ver">{{ .Version }}</span></a>
+    <span id="liveTag" class="muted" style="font-size:.8rem" hidden><span class="dotlive"></span>Salon <b id="liveCode"></b></span>
+    <button type="button" class="icon" id="bRestart" title="Quitter la partie" hidden>🚪</button>
+    <button type="button" class="icon" id="bTheme" title="Thème">☀</button>
+    <button type="button" class="icon" id="bMotion" title="Animations 4D">4D</button>
+    <button type="button" class="icon" id="bHelp" title="Aide">⌨</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="setup" class="screen">
+    <div class="hello">
+      <h1>Action ou Vérité</h1>
+      <p>Jouez sur un seul écran, ou invitez tout le monde sur son téléphone. Mode 🔥 Hot réservé aux adultes avertis et consentants.</p>
+    </div>
+
+    <div class="panel" id="onlinePanel">
+      <h2 style="font-size:1.2rem;margin-bottom:.3rem">🌐 Jouer à plusieurs écrans</h2>
+      <p class="muted" id="onlineHint">Créez un salon : chacun scanne le QR code ou ouvre le lien, et voit le même écran en direct.</p>
+      <div id="onlineCreate"><button type="button" class="btn" id="bCreate" style="margin-top:.8rem">✨ Créer un salon en ligne</button></div>
+      <div id="onlineRoom" class="onlinebox room" hidden>
+        <img id="qr" class="qr" alt="QR code du salon">
+        <div>
+          <div>Code du salon</div>
+          <div class="code" id="roomCode">—</div>
+          <div class="linkrow"><input id="inviteLink" readonly><button type="button" class="btn" id="bCopy">Copier</button></div>
+          <p class="muted" id="roomState" style="margin-top:.5rem"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:1.2rem;margin-bottom:.3rem">Les joueurs</h2>
+      <div class="addrow" id="addRow">
+        <input id="pname" type="text" placeholder="Un prénom…" autocomplete="off" maxlength="18">
+        <button type="button" class="btn" id="padd">＋ Ajouter</button>
+      </div>
+      <div class="players" id="players"></div>
+      <p class="muted" id="phint">Ajoutez au moins 1 joueur.</p>
+    </div>
+
+    <div class="panel" id="settingsPanel">
+      <div class="setrow">
+        <span>Ambiance</span>
+        <div class="seg" id="intensity">
+          <button type="button" data-lv="0">😇 Soft</button>
+          <button type="button" data-lv="1" class="on">😏 Normal</button>
+          <button type="button" data-lv="2">🔥 Hot 18+</button>
+        </div>
+      </div>
+      <div class="setrow">
+        <span>Au menu</span>
+        <div class="modes" id="modes">
+          <label><input type="checkbox" value="verite" checked> 💬 Vérité</label>
+          <label><input type="checkbox" value="action" checked> ⚡ Action</label>
+          <label><input type="checkbox" value="dilemme" checked> 🔀 Dilemme</label>
+          <label><input type="checkbox" value="jamais" checked> 🙈 Jamais je n'ai jamais</label>
+        </div>
+      </div>
+      <div class="setrow">
+        <span>Chrono action</span>
+        <div class="seg" id="timerSet">
+          <button type="button" data-t="0">Sans</button>
+          <button type="button" data-t="30" class="on">30 s</button>
+          <button type="button" data-t="60">60 s</button>
+        </div>
+      </div>
+      <button type="button" class="big" id="start" disabled>C'est parti ! 🎉</button>
+      <p class="muted" id="waitStart" hidden style="text-align:center;margin-top:1rem">⏳ En attente que l'hôte lance la partie…</p>
+    </div>
+  </section>
+
+  <section id="game" class="screen" hidden>
+    <div class="turn">
+      <div class="who" id="who"><span class="nm">—</span></div>
+      <small id="turnSub">à qui le tour ?</small>
+    </div>
+    <div class="choice" id="choice"></div>
+    <div class="stage">
+      <div class="deck" id="deck">
+        <div class="face front"><div class="logo-xl">🎲</div><p id="frontMsg">Choisis ta carte ci-dessus</p></div>
+        <div class="face back"><div class="kind" id="kind">Vérité</div><div id="cardContent"></div><div class="timer" id="timer" hidden></div></div>
+      </div>
+    </div>
+    <div class="resolve" id="resolve" hidden>
+      <button type="button" class="ok" id="bDone">Fait ✓</button>
+      <button type="button" class="btn skip" id="bSkip">Je passe (gage) 🫣</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <section id="connecting" class="screen" hidden>
+    <div class="panel">
+      <div class="spin">🎲</div>
+      <h2 id="connMsg">Connexion au salon…</h2>
+      <p class="muted" id="connSub">On te connecte à tout le monde, un instant…</p>
+      <div id="connErr" hidden style="margin-top:1rem">
+        <p class="muted" style="margin-bottom:.8rem">Impossible de joindre le salon. Vérifie le code, ta connexion internet, ou essaie un autre réseau (ex. partage de connexion).</p>
+        <button type="button" class="btn" id="connRetry">↻ Réessayer</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Cours MICSI26 · INFAL122-198 · Jeu entre amis — restez bienveillants 💜 · <kbd>?</kbd> pour l'aide</footer>
+
+<dialog id="join">
+  <h2>Rejoindre le salon <span id="joinCode"></span></h2>
+  <p class="muted">Entre ton prénom pour voir le jeu sur ton écran.</p>
+  <div class="addrow"><input id="joinName" type="text" placeholder="Ton prénom…" autocomplete="off" maxlength="18"><button type="button" class="btn go" id="joinGo" style="background:linear-gradient(120deg,var(--c),var(--c2));color:#fff;border:0;font-weight:700">Rejoindre</button></div>
+</dialog>
+
+<dialog id="modal">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+    <h2 style="font-size:1.3rem;font-family:Fraunces,serif">Raccourcis & infos</h2>
+    <button type="button" class="icon" id="mclose" aria-label="Fermer">✕</button>
+  </div>
+  <div class="keys">
+    <kbd>Espace</kbd><span>Tirer une carte au hasard</span>
+    <kbd>V</kbd><span>Vérité</span><kbd>A</kbd><span>Action</span><kbd>D</kbd><span>Dilemme</span>
+    <kbd>Entrée</kbd><span>Fait / joueur suivant</span><kbd>Échap</kbd><span>Fermer</span>
+  </div>
+  <p class="muted" style="margin-top:1rem">En ligne : la synchro passe par votre propre serveur (aucun service externe). Gardez le code du salon entre vous.</p>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var VERSION = {{ .Version }};
+var FIRST = {{ .Name }};
+</script>
+<script>
+(function(){
+  "use strict";
+  var VERITE=[
+    [0,"Quel est le plus gros mensonge que tu aies dit à tes parents ?"],[0,"Quelle est la chose la plus embarrassante dans ton historique de recherche ?"],[0,"Quel talent inutile es-tu secrètement fier d'avoir ?"],[0,"Quelle est ta plus grande peur irrationnelle ?"],[0,"Quelle habitude bizarre as-tu quand tu es seul ?"],[0,"Quelle chanson honteuse connais-tu par cœur ?"],[0,"Quel est le pire cadeau que tu aies reçu ?"],[0,"Quelle est la dernière fois que tu as pleuré, et pourquoi ?"],
+    [1,"Quel est le truc le plus gênant que tu aies fait pour impressionner quelqu'un ?"],[1,"Quel est ton pire souvenir de soirée ?"],[1,"Quel secret inoffensif n'as-tu jamais dit à personne ici ?"],[1,"Classe les joueurs du plus au moins dragueur."],[1,"Quelle est la pire bêtise que tu aies faite en groupe ?"],[1,"Quel mensonge répètes-tu le plus souvent sans y penser ?"],[1,"Quel est le dernier mensonge que tu as dit, et à qui ?"],[1,"Quelle appli as-tu honte d'avoir sur ton téléphone ?"],
+    [2,"Quel est ton plus grand fantasme inavoué ?"],[2,"Quel est l'endroit le plus insolite où tu l'as déjà fait ?"],[2,"Ton nombre, honnêtement ?"],[2,"As-tu déjà envoyé un nu ? Dans quel contexte ?"],[2,"Qui, dans cette pièce, trouves-tu le plus attirant ?"],[2,"As-tu déjà fantasmé sur quelqu'un de présent ce soir ?"],[2,"Quelle est la chose la plus osée que tu aies faite au lit ?"],[2,"Tu préfères dominer ou être dominé ?"],[2,"As-tu déjà eu un coup d'un soir ? Raconte le plus mémorable."],[2,"Quel est ton pire souvenir sous la couette ?"],[2,"Quelle est ta position préférée ?"],[2,"Quel est le plus grand écart d'âge avec une personne avec qui tu es sorti ?"],[2,"As-tu déjà embrassé (ou plus) quelqu'un de présent ce soir ?"],[2,"Quel est le dernier rêve coquin dont tu te souviens, et sur qui ?"],[2,"Combien de temps remonte ta dernière fois ?"],[2,"Quel red flag te fait quand même craquer à chaque fois ?"]
+  ];
+  var ACTION=[
+    [0,"Imite un autre joueur jusqu'à ce qu'on devine qui c'est."],[0,"Parle avec l'accent de ton choix pendant 3 tours."],[0,"Fais ta meilleure imitation d'un animal."],[0,"Invente un slogan publicitaire pour {autre}."],[0,"Danse 15 secondes sans musique."],[0,"Raconte une blague : si personne ne rit, tu rejoues."],[0,"Fais un compliment sincère à chaque joueur."],[0,"Chante le refrain de la dernière chanson que tu as écoutée."],
+    [1,"Laisse {autre} écrire un statut sur ton téléphone (sans l'envoyer)."],[1,"Parle sans montrer tes dents jusqu'à ton prochain tour."],[1,"Appelle un contact au hasard et chante 'Joyeux anniversaire'."],[1,"Fais une déclaration d'amour dramatique à un objet de la pièce."],[1,"Parle de toi à la 3e personne jusqu'à ton prochain tour."],[1,"Fais un défilé façon mannequin sur 10 secondes."],[1,"Rejoue ton pire moment gênant."],[1,"Prends la pose la plus sexy que tu oses tenir 10 secondes."],
+    [2,"Envoie « je pense à toi » à ton dernier crush, maintenant."],[2,"Décris ton crush présent ce soir sans dire son nom, les autres devinent."],[2,"Imite le bruit que tu fais quand ça se passe bien au lit."],[2,"Envoie un vocal très sensuel à un contact tiré au hasard."],[2,"Classe les joueurs du plus au moins sexy, à voix haute et assume."],[2,"Mime ta technique de drague imparable sur une chaise."],[2,"Fais les yeux doux à {autre} pendant 30 secondes sans rire ni parler."],[2,"Chuchote à l'oreille de {autre} la phrase la plus osée que tu connais."],[2,"Lis à voix haute ton dernier message envoyé, ton sensuel obligatoire."],[2,"Avoue à voix haute ta zone érogène préférée."],[2,"Rejoue ta meilleure scène de drague comme au cinéma, {autre} te donne la réplique."],[2,"Décris ton date parfait, version très détaillée."]
+  ];
+  var DILEMME=[
+    [0,["Pouvoir voler","Être invisible"]],[0,["Ne plus jamais avoir froid","Ne plus jamais avoir chaud"]],[0,["Vivre sans musique","Vivre sans films/séries"]],[0,["Vivre à la montagne","Vivre au bord de la mer"]],[0,["Remonter 100 ans en arrière","Avancer 100 ans dans le futur"]],[0,["Ne plus jamais être en retard","Ne plus jamais être malade"]],[0,["Petit-déj à chaque repas","Dessert à chaque repas"]],
+    [1,["Perdre tous tes messages","Perdre toutes tes photos"]],[1,["Dire toujours la vérité","Ne pouvoir dire que des mensonges"]],[1,["Lire les pensées des autres","Que personne ne puisse te mentir"]],[1,["Être célèbre mais détesté","Inconnu mais adoré de tes proches"]],[1,["Ne plus jamais utiliser les réseaux","Ne plus jamais regarder un écran la nuit"]],[1,["Connaître la date de ta mort","Connaître celle de tes proches"]],
+    [2,["Un coup d'un soir incroyable","Une relation tiède mais stable"]],[2,["Que ton historique devienne public","Que ton nombre s'affiche sur ton front"]],[2,["Ne plus jamais faire l'amour","Ne plus jamais embrasser"]],[2,["Sortir avec ton ex","Sortir avec l'ex de ton meilleur ami"]],[2,["Que ton crush lise tous tes messages sur lui","Qu'il ne sache jamais que tu existes"]],[2,["Avouer ton fantasme à tout le groupe","Montrer ta dernière recherche privée"]],[2,["Un date canon mais ennuyeux","Un date moyen mais torride"]],[2,["Que tout le monde connaisse ton nombre","Que tout le monde connaisse tes fantasmes"]]
+  ];
+  var JAMAIS=[
+    [0,"Jamais je n'ai jamais fait semblant d'aimer un cadeau."],[0,"Jamais je n'ai jamais chanté sous la douche à fond."],[0,"Jamais je n'ai jamais oublié un prénom en pleine conversation."],[0,"Jamais je n'ai jamais fait semblant de connaître une chanson."],[0,"Jamais je n'ai jamais mangé un truc tombé par terre."],[0,"Jamais je n'ai jamais ri à un moment solennel."],
+    [1,"Jamais je n'ai jamais stalké quelqu'un une heure sur les réseaux."],[1,"Jamais je n'ai jamais menti sur mon âge."],[1,"Jamais je n'ai jamais envoyé un message au mauvais destinataire."],[1,"Jamais je n'ai jamais fait semblant d'être occupé pour éviter quelqu'un."],[1,"Jamais je n'ai jamais triché à un examen."],[1,"Jamais je n'ai jamais pleuré devant un dessin animé."],
+    [2,"Jamais je n'ai jamais couché le premier soir."],[2,"Jamais je n'ai jamais envoyé un nu."],[2,"Jamais je n'ai jamais fait l'amour dans un lieu public."],[2,"Jamais je n'ai jamais embrassé quelqu'un de présent ce soir."],[2,"Jamais je n'ai jamais couché avec l'ex d'un(e) ami(e)."],[2,"Jamais je n'ai jamais fait semblant d'aimer ça."],[2,"Jamais je n'ai jamais eu un coup d'un soir dont j'ai oublié le prénom."],[2,"Jamais je n'ai jamais dragué deux personnes en même temps."],[2,"Jamais je n'ai jamais menti sur mon nombre."],[2,"Jamais je n'ai jamais eu un crush sur quelqu'un dans cette pièce."],[2,"Jamais je n'ai jamais rougi à cause d'un message reçu pendant cette soirée."]
+  ];
+  var GAGES=["Tu restes muet pendant tout le prochain tour.","Tu fais 10 pompes (ou 15 s de gainage).","Tu laisses {autre} choisir ta prochaine carte.","Tu parles avec un accent ridicule jusqu'à ton prochain tour.","Tu fais un compliment exagéré à {autre}.","Tu racontes une anecdote gênante sur toi.","Tu danses 15 secondes sans musique.","Tu imites {autre} pendant 20 secondes."];
+  var COLORS=["#a855f7","#ec4899","#38bdf8","#fb7185","#34d399","#fbbf24","#60a5fa","#f472b6","#4ade80","#f97316"];
+  var AVATARS=["🦊","🐼","🐸","🦁","🐯","🐙","🦄","🐻","🐧","🦖","🐵","🐷","🐨","🦉","🐝","🦋"];
+
+  function $(id){return document.getElementById(id);}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+  function rnd(a){return a[Math.floor(Math.random()*a.length)];}
+  var toastTimer;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2300);}
+  function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem("av4d-"+k));localStorage.setItem("av4d-"+k,JSON.stringify(v));}catch(e){}}
+
+  /* ====== ÉTAT PARTAGÉ ====== */
+  var G={screen:"setup",players:[],cur:-1,level:1,modes:{verite:1,action:1,dilemme:1,jamais:1},timerSec:30,phase:"choose",card:null,timerEnd:0,host:""};
+  var myName="", online=false, isHost=false, room="", used={};
+  var motion=store("motion"); if(motion===null)motion=true;
+  var theme=store("theme")||"dark";
+  var me=Math.random().toString(36).slice(2,10), es=null;
+  var BASE=location.pathname.replace(/[^/]*$/,"");
+  var connecting=false, joined=false, retryTimer=0, failTimer=0;
+
+  /* ====== RÉSEAU (relai sur votre propre serveur, SSE même-origine) ====== */
+  function connect(){
+    try{es=new EventSource(BASE+"events?room="+encodeURIComponent(room));}
+    catch(e){return;}
+    es.addEventListener("message",function(ev){
+      var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+      onMsg(m);
+    });
+    es.addEventListener("open",function(){ if(!isHost) pub({t:"hello"}); });
+  }
+  function pub(m){ if(!online)return; m.from=me; fetch(BASE+"send?room="+encodeURIComponent(room),{method:"POST",body:JSON.stringify(m),keepalive:true}).catch(function(){}); }
+  function onMsg(m){
+    if(m.from===me)return;
+    if(m.t==="state"){ if(!isHost){ if(!joined){joined=true;connecting=false;clearJoinWatch();} G=m.s; render(); } }
+    else if(isHost){
+      if(m.t==="hello"){ commit(); }
+      else if(m.t==="join"){ if(!G.players.some(function(p){return p.name.toLowerCase()===m.name.toLowerCase();})){ addPlayer(m.name); } else commit(); setTimeout(function(){ if(online&&isHost) pub({t:"state",s:G}); },600); }
+      else if(m.t==="act"){ hostApply(m, m.name); }
+    }
+  }
+  function commit(){ render(); if(online&&isHost) pub({t:"state",s:G}); }
+
+  /* ====== ACTIONS ====== */
+  function canAct(who){ if(!online)return true; if(who===G.host)return true; return G.players[G.cur]&&who===G.players[G.cur].name; }
+  function doAct(a){ if(!online||isHost){ hostApply(a, myName||G.host); } else { a.t="act"; a.name=myName; pub(a); } }
+  function hostApply(a, who){
+    if(a.a==="pick"){ if(G.phase!=="choose"||!canAct(who))return; applyPick(a.kind); }
+    else if(a.a==="done"){ if((G.phase!=="card"&&G.phase!=="gage")||!canAct(who))return; if(G.players[G.cur])G.players[G.cur].done++; nextTurn(); }
+    else if(a.a==="skip"){ if(G.phase!=="card"||!canAct(who))return; if(G.players[G.cur])G.players[G.cur].skip++; applySkip(); }
+  }
+  function other(){ if(G.players.length<2)return "quelqu'un"; var o;do{o=Math.floor(Math.random()*G.players.length);}while(o===G.cur); return G.players[o].name; }
+  function fill(s){ return s.replace(/\{moi\}/g, G.players[G.cur]?G.players[G.cur].name:"toi").replace(/\{autre\}/g, other()); }
+  function pick(arr,key){ var ok=arr.map(function(_,i){return i;}).filter(function(i){return arr[i][0]<=G.level;}); used[key]=used[key]||{}; var fresh=ok.filter(function(i){return !used[key][i];}); if(!fresh.length){used[key]={};fresh=ok;} var i=rnd(fresh); used[key][i]=1; return arr[i]; }
+  function applyPick(kind){
+    if(!kind){ var av=["verite","action","dilemme","jamais"].filter(function(k){return G.modes[k];}); kind=rnd(av); }
+    if(kind==="verite") G.card={kind:kind,text:fill(pick(VERITE,"v")[1])};
+    else if(kind==="action") G.card={kind:kind,text:fill(pick(ACTION,"a")[1])};
+    else if(kind==="jamais") G.card={kind:kind,text:pick(JAMAIS,"j")[1]};
+    else{ var d=pick(DILEMME,"d")[1]; G.card={kind:"dilemme",opts:[fill(d[0]),fill(d[1])]}; }
+    G.phase="card"; G.timerEnd=(kind==="action"&&G.timerSec>0)?Date.now()+G.timerSec*1000:0;
+    commit();
+  }
+  function applySkip(){ G.card={kind:"gage",text:fill(rnd(GAGES))}; G.phase="gage"; G.timerEnd=0; commit(); }
+  function nextTurn(){
+    var pool=G.players.map(function(_,i){return i;}).filter(function(i){return G.players.length<2||i!==G.cur;});
+    var target=rnd(pool);
+    G.phase="choose"; G.card=null; G.timerEnd=0;
+    if(!online&&motion&&!still&&G.players.length>1){
+      var ticks=9,n=0,who=$("who");
+      (function roll(){ var idx=Math.floor(Math.random()*G.players.length); who.innerHTML='<span class="nm">'+G.players[idx].name+'</span>'; n++; if(n<ticks){setTimeout(roll,55+n*9);} else { G.cur=target; commit(); } })();
+    }else{ G.cur=target; commit(); }
+  }
+
+  /* ====== RENDU ====== */
+  var ticker=setInterval(function(){
+    if(G.screen!=="game")return;
+    var t=$("timer");
+    if(G.timerEnd){ var left=Math.ceil((G.timerEnd-Date.now())/1000); t.hidden=false; t.textContent=left>0?("⏱ "+left+" s"):"⏰ Temps écoulé !"; }
+    else t.hidden=true;
+  },250);
+
+  function render(){
+    if(connecting){ $("setup").hidden=true;$("game").hidden=true;$("connecting").hidden=false;$("liveTag").hidden=!online;if(online)$("liveCode").textContent=room;return; }
+    $("connecting").hidden=true;
+    $("setup").hidden=G.screen!=="setup";
+    $("game").hidden=G.screen!=="game";
+    $("bRestart").hidden=!online&&G.screen==="setup";
+    $("liveTag").hidden=!online;
+    if(online){ $("liveCode").textContent=room; }
+    if(G.screen==="setup") renderSetup(); else renderGame();
+  }
+  function renderSetup(){
+    var box=$("players");box.replaceChildren();
+    G.players.forEach(function(p,i){
+      var c=el("div","pchip");var a=el("div","av",p.av);a.style.background=p.color;c.appendChild(a);c.appendChild(el("b","",p.name));
+      if(p.name===myName)c.appendChild(el("span","me","(toi)"));
+      if(!online||isHost){var x=el("button","x","✕");x.type="button";x.onclick=function(){G.players.splice(i,1);commit();};c.appendChild(x);}
+      box.appendChild(c);
+    });
+    var canStart=G.players.length>=1&&(!online||isHost);
+    $("start").disabled=!canStart;
+    $("start").hidden=online&&!isHost;
+    $("waitStart").hidden=!(online&&!isHost);
+    $("settingsPanel").style.opacity=(online&&!isHost)?".5":"1";
+    $("addRow").hidden=online&&!isHost;
+    $("phint").textContent=G.players.length<1?"Ajoutez au moins 1 joueur.":G.players.length+" joueur(s) prêt(s).";
+    if(online){$("roomState").textContent=(isHost?"Vous êtes l'hôte. ":"")+G.players.length+" connecté(s). "+(isHost?"Lancez quand tout le monde est là.":"En attente de l'hôte.");}
+  }
+  function renderGame(){
+    var p=G.players[G.cur];
+    $("who").innerHTML=p?'<span class="nm">'+p.name+'</span> '+p.av:'<span class="nm">—</span>';
+    var myTurn=!online||(p&&p.name===myName)||isHost;
+    $("turnSub").textContent=G.phase==="choose"?(myTurn?"à toi de jouer — choisis ta carte":"c'est à "+(p?p.name:"")+" de choisir…"):(p?p.name+" relève le défi":"");
+    // choix
+    var ch=$("choice");ch.replaceChildren();
+    if(G.phase==="choose"){
+      if(myTurn){
+        [["verite","v","💬 Vérité"],["action","a","⚡ Action"],["dilemme","d","🔀 Dilemme"],["jamais","j","🙈 Jamais…"]].forEach(function(m){
+          if(G.modes[m[0]]){var b=el("button","pick "+m[1],m[2]);b.type="button";b.onclick=function(){doAct({a:"pick",kind:m[0]});};ch.appendChild(b);}
+        });
+        var r=el("button","pick rand","🎲 Au hasard");r.type="button";r.onclick=function(){doAct({a:"pick",kind:null});};ch.appendChild(r);
+      }else ch.appendChild(el("span","waitmsg","🎬 "+(p?p.name:"Un joueur")+" choisit sa carte…"));
+    }
+    // carte
+    $("deck").classList.toggle("flip",G.phase!=="choose");
+    var kEl=$("kind"),cc=$("cardContent");cc.replaceChildren();
+    if(G.card){
+      kEl.className="kind "+G.card.kind;
+      kEl.textContent=({verite:"Vérité",action:"Action",jamais:"Jamais je n'ai jamais",dilemme:"Dilemme — tu préfères ?",gage:"Gage !"})[G.card.kind];
+      if(G.card.kind==="dilemme"){var w=el("div","dil");w.appendChild(el("div","opt",G.card.opts[0]));w.appendChild(el("div","vs","— OU —"));w.appendChild(el("div","opt",G.card.opts[1]));cc.appendChild(w);}
+      else cc.appendChild(el("p","ctext",G.card.text));
+    }
+    // résoudre
+    var showResolve=(G.phase==="card"||G.phase==="gage");
+    $("resolve").hidden=!showResolve;
+    $("bDone").style.display=myTurn?"":"none";
+    $("bSkip").style.display=(myTurn&&G.phase==="card")?"":"none";
+    if(showResolve&&!myTurn&&!$("resolve").querySelector(".waitmsg")){ /* spectateurs voient juste la carte */ }
+    // tableau
+    var bd=$("board");bd.replaceChildren();
+    G.players.forEach(function(pl,i){var c=el("div","bcard"+(i===G.cur?" active":""));var a=el("div","av",pl.av);a.style.background=pl.color;c.appendChild(a);c.appendChild(el("b","",pl.name));c.appendChild(el("i","","✓"+pl.done+(pl.skip?" · 🫣"+pl.skip:"")));bd.appendChild(c);});
+  }
+
+  /* ====== SETUP : joueurs & options ====== */
+  function addPlayer(n){
+    n=(n||"").trim(); if(!n)return;
+    if(G.players.length>=16){toast("16 joueurs max");return;}
+    if(G.players.some(function(p){return p.name.toLowerCase()===n.toLowerCase();})){toast("Déjà dans la liste");return;}
+    G.players.push({name:n,color:COLORS[G.players.length%COLORS.length],av:AVATARS[G.players.length%AVATARS.length],done:0,skip:0});
+    commit();
+  }
+  $("padd").onclick=function(){addPlayer($("pname").value);$("pname").value="";$("pname").focus();};
+  $("pname").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("padd").click();}});
+  $("intensity").querySelectorAll("button").forEach(function(b){b.onclick=function(){G.level=+b.dataset.lv;$("intensity").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});if(online&&isHost)commit();};});
+  $("timerSet").querySelectorAll("button").forEach(function(b){b.onclick=function(){G.timerSec=+b.dataset.t;$("timerSet").querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===b);});};});
+  $("modes").querySelectorAll("input").forEach(function(c){c.onchange=function(){G.modes[c.value]=c.checked?1:0;};});
+
+  $("start").onclick=function(){
+    if(!Object.keys(G.modes).some(function(k){return G.modes[k];})){toast("Choisissez au moins une catégorie");return;}
+    G.screen="game"; nextTurn();
+  };
+  $("bRestart").onclick=function(){ if(es){es.close();es=null;} online=false;isHost=false;room="";G.screen="setup";G.cur=-1;render();$("onlineRoom").hidden=true;$("onlineCreate").hidden=false;toast("Partie quittée");};
+
+  /* ====== CRÉER / REJOINDRE UN SALON ====== */
+  function roomCodeGen(){var s="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<5;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
+  function inviteURL(){return location.origin+location.pathname+"#room="+room;}
+  $("bCreate").onclick=function(){
+    var n=$("pname").value.trim()||(G.players[0]&&G.players[0].name);
+    if(!n){toast("Entrez d'abord votre prénom");$("pname").focus();return;}
+    online=true;isHost=true;room=roomCodeGen();myName=n;G.host=n;G.players=[];
+    addPlayer(n);$("pname").value="";
+    connect();
+    $("onlineCreate").hidden=true;$("onlineRoom").hidden=false;
+    $("roomCode").textContent=room;$("inviteLink").value=inviteURL();
+    $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data="+encodeURIComponent(inviteURL());
+    $("qr").onerror=function(){$("qr").style.display="none";};
+    $("onlineHint").textContent="Partagez ce code ou ce lien. Chaque joueur verra le même écran.";
+    render();toast("Salon "+room+" créé 🎉");
+  };
+  $("bCopy").onclick=function(){var v=$("inviteLink").value;if(navigator.clipboard)navigator.clipboard.writeText(v).then(function(){toast("🔗 Lien copié");});else toast(v);};
+  function clearJoinWatch(){ if(retryTimer)clearInterval(retryTimer); if(failTimer)clearTimeout(failTimer); retryTimer=failTimer=0; }
+  function startJoinWatch(){
+    clearJoinWatch();
+    retryTimer=setInterval(function(){ if(!joined){ pub({t:"join",name:myName}); pub({t:"hello"}); } },2200);
+    failTimer=setTimeout(function(){ if(!joined){ $("connMsg").textContent="Connexion impossible"; $("connSub").hidden=true; $("connErr").hidden=false; } },12000);
+  }
+  function joinRoom(){
+    joined=false;connecting=true;online=true;isHost=false;
+    $("connMsg").textContent="Connexion au salon "+room+"…";$("connSub").hidden=false;$("connErr").hidden=true;
+    render();
+    connect();pub({t:"join",name:myName});pub({t:"hello"});
+    startJoinWatch();
+  }
+  $("joinGo").onclick=function(){
+    var n=$("joinName").value.trim(); if(!n){$("joinName").focus();return;}
+    myName=n;$("join").close();joinRoom();
+  };
+  $("connRetry").onclick=function(){ if(es){es.close();es=null;} joinRoom(); };
+  $("joinName").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();$("joinGo").click();}});
+
+  /* ====== outils ====== */
+  function applyTheme(){document.documentElement.dataset.theme=theme;$("bTheme").textContent=theme==="dark"?"☀":"☾";}
+  function applyMotion(){document.documentElement.classList.toggle("calm",!motion);$("bMotion").classList.toggle("on",motion);if(motion)startLoop();else drawOnce();}
+  $("bTheme").onclick=function(){theme=theme==="dark"?"light":"dark";store("theme",theme);applyTheme();};
+  $("bMotion").onclick=function(){motion=!motion;store("motion",motion);applyMotion();};
+  $("bHelp").onclick=function(){$("modal").showModal();};
+  $("mclose").onclick=function(){$("modal").close();};
+  $("modal").addEventListener("click",function(e){if(e.target===$("modal"))$("modal").close();});
+  addEventListener("keydown",function(e){
+    if($("modal").open||$("join").open){if(e.key==="Escape"){$("modal").open&&$("modal").close();}return;}
+    if(G.screen!=="game")return;
+    if(e.target.closest&&e.target.closest("input"))return;
+    var p=G.players[G.cur],myTurn=!online||(p&&p.name===myName)||isHost;
+    if(!myTurn)return;
+    var k=e.key.toLowerCase();
+    if(k===" "){e.preventDefault();if(G.phase==="choose")doAct({a:"pick",kind:null});}
+    else if(k==="v"&&G.modes.verite&&G.phase==="choose")doAct({a:"pick",kind:"verite"});
+    else if(k==="a"&&G.modes.action&&G.phase==="choose")doAct({a:"pick",kind:"action"});
+    else if(k==="d"&&G.modes.dilemme&&G.phase==="choose")doAct({a:"pick",kind:"dilemme"});
+    else if(e.key==="Enter"&&(G.phase==="card"||G.phase==="gage"))doAct({a:"done"});
+  });
+  $("bDone").onclick=function(){doAct({a:"done"});};
+  $("bSkip").onclick=function(){doAct({a:"skip"});};
+
+  /* ====== fond hypercube 4D ====== */
+  var cv=$("bg"),ctx=cv.getContext("2d"),W=0,H=0,px=0,py=0,raf=0;
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var verts=[],edges=[],stars=[];
+  for(var i=0;i<16;i++){verts.push([i&1?1:-1,i&2?1:-1,i&4?1:-1,i&8?1:-1]);for(var bit=1;bit<16;bit<<=1)if(!(i&bit))edges.push([i,i|bit]);}
+  for(var k=0;k<170;k++)stars.push([Math.random()*2-1,Math.random()*2-1,Math.random()]);
+  function resize(){var dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  function rot(v,a,b,t){var c=Math.cos(t),s=Math.sin(t),x=v[a],y=v[b];v[a]=x*c-y*s;v[b]=x*s+y*c;}
+  function draw(time){
+    var t=time/1000,light=theme==="light",fade=light?.5:1;
+    ctx.clearRect(0,0,W,H);ctx.fillStyle=light?"#a07bd0":"#fff";
+    stars.forEach(function(st){var z=1-((st[2]+t*.03)%1)*.95;ctx.globalAlpha=(1-z)*fade;ctx.fillRect(W/2+st[0]*W*.3/z,H/2+st[1]*H*.3/z,2-z,2-z);});
+    var size=Math.min(W,H)*.4;
+    var pts=verts.map(function(o){var v=o.slice();rot(v,0,3,t*.31);rot(v,1,3,t*.23);rot(v,2,3,t*.17);rot(v,0,2,t*.12+px);rot(v,1,2,.4+py);var w=2.6/(3.2-v[3]);var z=4/(4.5-v[2]*w);return [W/2+v[0]*w*z*size,H/2+v[1]*w*z*size,w];});
+    ctx.strokeStyle="#ec4899";ctx.fillStyle="#a855f7";
+    edges.forEach(function(e){var a=pts[e[0]],b=pts[e[1]];ctx.globalAlpha=Math.min(.5,(a[2]+b[2])*.15)*fade;ctx.lineWidth=(a[2]+b[2])*.7;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();});
+    ctx.globalAlpha=.75*fade;pts.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],p[2]*3,0,7);ctx.fill();});
+    ctx.globalAlpha=1;
+  }
+  function loop(t){draw(t);raf=motion&&!still?requestAnimationFrame(loop):0;}
+  function startLoop(){if(!raf&&!still)raf=requestAnimationFrame(loop);}
+  function drawOnce(){cancelAnimationFrame(raf);raf=0;draw(4000);}
+  addEventListener("resize",function(){resize();if(!raf)draw(4000);});
+  addEventListener("pointermove",function(e){px=e.clientX/W-.5;py=e.clientY/H-.5;});
+  resize();
+
+  /* ====== init ====== */
+  applyTheme();applyMotion();if(still)drawOnce();
+  var hm=location.hash.match(/room=([A-Z0-9]+)/i);
+  if(hm){ room=hm[1].toUpperCase(); $("joinCode").textContent=room; $("join").showModal(); setTimeout(function(){$("joinName").focus();},100); }
+  else if(FIRST){ addPlayer(FIRST); }
+  render();
+})();
+</script>
+</body>
+</html>

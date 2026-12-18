@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -8,13 +9,17 @@ import (
 	"io"
 	"log"
 	"math/rand"
+	"net"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"syscall"
 	"time"
 )
 
@@ -110,6 +115,8 @@ func events(w http.ResponseWriter, r *http.Request) {
 	for {
 		select {
 		case <-ctx.Done():
+			return
+		case <-stopping.Done(): // arrêt du pod : on ferme le flux, le navigateur se reconnecte sur le nouveau pod
 			return
 		case msg := <-c.ch:
 			fmt.Fprintf(w, "data: %s\n\n", msg)
@@ -645,13 +652,120 @@ func trades(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// ---- Exploitation : santé, version, logs, arrêt propre ----
+
+var (
+	ready                    atomic.Bool // false pendant le démarrage et l'arrêt : le pod ne reçoit plus de trafic
+	stopping, stopEverything = context.WithCancel(context.Background())
+)
+
+// /healthz (liveness) : le processus répond. Volontairement simple : on ne redémarre pas un pod pour un disque plein.
+func healthz(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	fmt.Fprintln(w, "ok")
+}
+
+// /readyz (readiness) : prêt à servir = pas en train de s'arrêter ET le disque des sauvegardes est utilisable.
+func readyz(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	if !ready.Load() {
+		http.Error(w, "shutting down", http.StatusServiceUnavailable)
+		return
+	}
+	if err := os.MkdirAll(dataDir(), 0o755); err != nil {
+		http.Error(w, "data dir: "+err.Error(), http.StatusServiceUnavailable)
+		return
+	}
+	f, err := os.CreateTemp(dataDir(), ".ready-*")
+	if err != nil {
+		http.Error(w, "data dir not writable", http.StatusServiceUnavailable)
+		return
+	}
+	f.Close()
+	os.Remove(f.Name())
+	fmt.Fprintln(w, "ready")
+}
+
+// /version : la version déployée (pour le smoke test et Uptime Kuma)
+func version(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	json.NewEncoder(w).Encode(map[string]string{"version": env("VERSION", "dev")})
+}
+
+// Journal d'accès minimal et conforme RGPD : IP tronquée, pas de query string
+// (elle contient les codes de synchro, qui sont des secrets), pas les sondes Kubernetes.
+type recorder struct {
+	http.ResponseWriter
+	status int
+	bytes  int
+}
+
+func (r *recorder) WriteHeader(c int) { r.status = c; r.ResponseWriter.WriteHeader(c) }
+func (r *recorder) Write(b []byte) (int, error) {
+	n, err := r.ResponseWriter.Write(b)
+	r.bytes += n
+	return n, err
+}
+func (r *recorder) Flush() {
+	if f, ok := r.ResponseWriter.(http.Flusher); ok {
+		f.Flush()
+	}
+}
+func (r *recorder) Unwrap() http.ResponseWriter { return r.ResponseWriter }
+
+func anonIP(r *http.Request) string {
+	ip := r.Header.Get("X-Forwarded-For")
+	if i := strings.IndexByte(ip, ','); i >= 0 {
+		ip = ip[:i]
+	}
+	ip = strings.TrimSpace(ip)
+	if ip == "" {
+		ip, _, _ = net.SplitHostPort(r.RemoteAddr)
+	}
+	p := net.ParseIP(ip)
+	switch {
+	case p == nil:
+		return "-"
+	case p.To4() != nil:
+		return p.Mask(net.CIDRMask(24, 32)).String() // 81.12.34.0
+	default:
+		return p.Mask(net.CIDRMask(48, 128)).String()
+	}
+}
+
+func accessLog(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.Path
+		if strings.HasSuffix(p, "/healthz") || strings.HasSuffix(p, "/readyz") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		start := time.Now()
+		rec := &recorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(rec, r)
+		ua := r.UserAgent()
+		if len(ua) > 60 {
+			ua = ua[:60]
+		}
+		log.Printf("%s %s %s %d %dB %s %q", anonIP(r), r.Method, p, rec.status, rec.bytes, time.Since(start).Round(time.Millisecond), ua)
+	})
+}
+
 func main() {
+	log.SetFlags(log.LstdFlags | log.LUTC)
 	listen := fmt.Sprintf("%s:%s", env("ADDR", "0.0.0.0"), env("PORT", "8080"))
 	mux := http.NewServeMux()
 	// Routage par suffixe : marche quel que soit le préfixe de chemin (/romain/…)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		p := r.URL.Path
 		switch {
+		case strings.HasSuffix(p, "/healthz"):
+			healthz(w, r)
+		case strings.HasSuffix(p, "/readyz"):
+			readyz(w, r)
+		case strings.HasSuffix(p, "/version"):
+			version(w, r)
 		case strings.HasSuffix(p, "/events"):
 			events(w, r)
 		case strings.HasSuffix(p, "/send"):
@@ -664,8 +778,36 @@ func main() {
 			index(w, r)
 		}
 	})
-	log.Printf("starting quelpoke app on http://%s", listen)
-	if err := http.ListenAndServe(listen, mux); err != nil {
+	srv := &http.Server{
+		Addr:              listen,
+		Handler:           accessLog(mux),
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       90 * time.Second,
+	}
+
+	// Arrêt propre : Kubernetes envoie SIGTERM. On passe "pas prêt", on attend que la Gateway
+	// retire le pod (DRAIN_SECONDS), on ferme les flux SSE, puis on termine les requêtes en cours.
+	sig, stopSig := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	defer stopSig()
+	go func() {
+		<-sig.Done()
+		ready.Store(false)
+		drain := 0
+		fmt.Sscan(env("DRAIN_SECONDS", "0"), &drain)
+		log.Printf("SIGTERM reçu : plus de nouveau trafic, attente de %ds avant l'arrêt", drain)
+		time.Sleep(time.Duration(drain) * time.Second)
+		stopEverything()
+		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+		defer cancel()
+		if err := srv.Shutdown(ctx); err != nil {
+			log.Println("arrêt forcé :", err)
+		}
+	}()
+
+	ready.Store(true)
+	log.Printf("starting quelpoke %s on http://%s", env("VERSION", "dev"), listen)
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatal("failed to listen and serve:", err)
 	}
+	log.Println("arrêt terminé proprement")
 }

@@ -9,6 +9,7 @@ on:
 permissions:
   contents: read
 
+# un seul déploiement à la fois (jamais deux helm upgrade en parallèle)
 concurrency:
   group: deploy-quelpoke-romain
   cancel-in-progress: false
@@ -22,6 +23,7 @@ env:
   GKE_LOCATION: europe-west9
   K8S_NAMESPACE: romain
   RELEASE: quelpoke
+  APP_URL: https://quelpoke.copy-paste.pro/romain/
 
 jobs:
   # 1. CI : le code compile et passe go vet
@@ -38,44 +40,80 @@ jobs:
       - name: go build
         run: go build -o /dev/null .
 
-  # 2. CI : build de l'image Docker et envoi vers Artifact Registry
+  # 2. CI : image taguée par le SHA du commit, scannée, puis publiée
   build:
-    name: Construire et publier l'image
+    name: Construire, scanner et publier l'image
     needs: check
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.version.outputs.value }}
+      image-tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
     steps:
       - uses: actions/checkout@v7
-      - name: Calculer la version
-        id: version
+
+      - name: Tag de l'image (SHA du commit) et version affichée
+        id: meta
         run: |
+          echo "tag=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
-            echo "value=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "version=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           else
-            echo "value=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "version=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
+          echo "IMAGE=$ARTIFACT_LOCATION-docker.pkg.dev/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME:$GITHUB_SHA" >> "$GITHUB_ENV"
+
       - uses: google-github-actions/auth@v3
         with:
           credentials_json: ${{ secrets.GCP_SA_KEY }}
       - uses: google-github-actions/setup-gcloud@v3
-      - name: Build et push de l'image
-        env:
-          VERSION: ${{ steps.version.outputs.value }}
-        run: |
-          REGISTRY="$ARTIFACT_LOCATION-docker.pkg.dev"
-          IMAGE="$REGISTRY/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME:$VERSION"
-          gcloud auth configure-docker "$REGISTRY" --quiet
-          docker build -t "$IMAGE" .
-          docker push "$IMAGE"
-          echo "Image publiée : $IMAGE" >> "$GITHUB_STEP_SUMMARY"
 
-  # 3. CD : déploiement avec Helm (remplace kubectl apply)
+      - name: L'image de ce commit existe-t-elle déjà ?
+        id: exists
+        run: |
+          gcloud auth configure-docker "$ARTIFACT_LOCATION-docker.pkg.dev" --quiet
+          if gcloud artifacts docker images describe "$IMAGE" >/dev/null 2>&1; then
+            echo "value=true" >> "$GITHUB_OUTPUT"
+            echo "♻️ Image déjà publiée pour ce commit, pas de rebuild : $IMAGE" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "value=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: docker build
+        if: steps.exists.outputs.value == 'false'
+        run: |
+          docker build \
+            --label org.opencontainers.image.revision="$GITHUB_SHA" \
+            --label org.opencontainers.image.source="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$IMAGE" .
+          SIZE=$(docker image inspect "$IMAGE" --format '{{.Size}}')
+          echo "📦 Taille de l'image : $((SIZE / 1024)) Ko" >> "$GITHUB_STEP_SUMMARY"
+
+      # Scanner d'image du Marketplace, épinglé par SHA (v0.35.0) et non par tag :
+      # en mars 2026, 76 tags de trivy-action ont été réécrits vers un voleur de secrets (CVE-2026-33634).
+      # Un SHA de commit ne peut pas être déplacé : on exécute exactement le code relu.
+      - name: Scan de vulnérabilités (Trivy)
+        if: steps.exists.outputs.value == 'false'
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          image-ref: ${{ env.IMAGE }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: docker push
+        if: steps.exists.outputs.value == 'false'
+        run: |
+          docker push "$IMAGE"
+          echo "✅ Image publiée : \`$IMAGE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # 3. CD : Helm (sans coupure) puis smoke test ; rollback automatique si le smoke test échoue
   deploy:
-    name: Déployer avec Helm
+    name: Déployer et vérifier
     needs: build
     runs-on: ubuntu-latest
     env:
+      IMAGE_TAG: ${{ needs.build.outputs.image-tag }}
       VERSION: ${{ needs.build.outputs.version }}
     steps:
       - uses: actions/checkout@v7
@@ -94,11 +132,30 @@ jobs:
       - name: Connexion au cluster
         run: gcloud container clusters get-credentials "$GKE_CLUSTER" --location "$GKE_LOCATION" --project "$GCP_PROJECT_ID"
 
+      - name: Uptime Kuma (surveillance)
+        run: kubectl apply -n "$K8S_NAMESPACE" -f k8s/uptime-kuma.yaml
+
       - name: helm upgrade --install
+        id: helm
         run: |
           helm upgrade --install "$RELEASE" ./helm/quelpoke \
             --namespace "$K8S_NAMESPACE" --create-namespace \
             --set image.repository="$ARTIFACT_LOCATION-docker.pkg.dev/$GCP_PROJECT_ID/$ARTIFACT_REPO_ID/$IMAGE_NAME" \
-            --set image.tag="$VERSION" \
-            --wait --timeout 3m
-          echo "Version $VERSION déployée via Helm sur https://quelpoke.copy-paste.pro/romain/" >> "$GITHUB_STEP_SUMMARY"
+            --set image.tag="$IMAGE_TAG" \
+            --set version="$VERSION" \
+            --history-max 10 \
+            --wait --timeout 5m
+          echo "🚀 Version **$VERSION** (commit \`${IMAGE_TAG::7}\`) déployée, révision Helm $(helm status "$RELEASE" -n "$K8S_NAMESPACE" -o json | jq .version)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke test
+        uses: ./.github/actions/smoke-test
+        with:
+          url: ${{ env.APP_URL }}
+          expected-version: ${{ env.VERSION }}
+          timeout: "120"
+
+      - name: Rollback automatique (smoke test raté)
+        if: failure() && steps.helm.outcome == 'success'
+        run: |
+          helm rollback "$RELEASE" -n "$K8S_NAMESPACE" --wait --timeout 3m
+          echo "⏪ Smoke test raté : retour automatique à la version précédente" >> "$GITHUB_STEP_SUMMARY"

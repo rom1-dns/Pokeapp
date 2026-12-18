@@ -1,13 +1,17 @@
 # Nom des ressources (Deployment, Service, HTTPRoute). Doit rester cohérent.
 name: quelpoke
 
+# 1 seul pod : le disque des sauvegardes (ReadWriteOnce) ne se monte que sur un nœud
 replicaCount: 1
 
 image:
   repository: europe-west1-docker.pkg.dev/cs-poc-hpzdycpiqjyvinhrczvlwcn/quelpoke-alice/quelpoke-romain
-  # Laisser vide pour utiliser appVersion du Chart ; sinon surcharger avec --set image.tag=vX.Y.Z
+  # OBLIGATOIRE : SHA du commit, donné par le pipeline (--set image.tag=<sha>). Jamais :latest.
   tag: ""
   pullPolicy: IfNotPresent
+
+# Version affichée dans le titre de la page (tag git, ex. v4.9.0). Vide = le SHA de l'image.
+version: ""
 
 containerPort: 8080
 
@@ -30,7 +34,20 @@ resources:
     cpu: 250m
     memory: 128Mi
 
-# Disque pour les sauvegardes de collection (sinon elles sont perdues à chaque déploiement)
+# Déploiement sans coupure
+rollout:
+  # le nouveau pod démarre AVANT l'arrêt de l'ancien
+  maxSurge: 1
+  maxUnavailable: 0
+  # le nouveau pod doit rester prêt 10 s avant qu'on arrête l'ancien
+  minReadySeconds: 10
+  # le nouveau pod est placé sur le même nœud que l'ancien, sinon il ne peut pas monter le disque RWO
+  sameNode: true
+  # à l'arrêt : le pod continue de servir pendant que la Gateway le retire de ses backends
+  drainSeconds: 20
+  terminationGracePeriodSeconds: 45
+
+# Disque pour les sauvegardes de collection
 persistence:
   enabled: true
   size: 1Gi

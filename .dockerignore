@@ -1,3 +1,13 @@
 .git
-*id_rsa*
-gha-creds-*.json
+.github
+helm
+k8s
+scripts
+*.md
+*.png
+*.mp4
+*.zip
+*.json
+pokeapp
+Dockerfile
+.dockerignore

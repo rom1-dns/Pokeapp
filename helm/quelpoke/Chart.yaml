@@ -1,8 +1,8 @@
 apiVersion: v2
 name: quelpoke
-description: Jeu Action ou Vérité 4D (TP MICSI26 - INFAL122-198)
+description: Pokédex 4D (TP MICSI26 - INFAL122-198)
 type: application
 # version du chart (à incrémenter quand on modifie le chart lui-même)
-version: 0.2.0
-# version par défaut de l'application (surchargée par image.tag)
-appVersion: "v4.3.0"
+version: 0.3.0
+# l'image n'a plus de version par défaut : le pipeline donne toujours le SHA du commit
+appVersion: "commit-sha"

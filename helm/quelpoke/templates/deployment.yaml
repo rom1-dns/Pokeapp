@@ -1,3 +1,5 @@
+{{- $tag := required "image.tag est obligatoire : passez le SHA du commit (--set image.tag=<sha>)" .Values.image.tag -}}
+{{- if eq $tag "latest" }}{{ fail "image.tag=latest est interdit : utilisez le SHA du commit" }}{{ end -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,12 +8,13 @@ metadata:
     app: {{ .Values.name }}
 spec:
   replicas: {{ .Values.replicaCount }}
-  # le disque ne peut être monté que par un pod à la fois : on arrête l'ancien avant de lancer le nouveau
+  revisionHistoryLimit: 10
+  minReadySeconds: {{ .Values.rollout.minReadySeconds }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 0
-      maxUnavailable: 1
+      maxSurge: {{ .Values.rollout.maxSurge }}
+      maxUnavailable: {{ .Values.rollout.maxUnavailable }}
   selector:
     matchLabels:
       app: {{ .Values.name }}
@@ -19,33 +22,72 @@ spec:
     metadata:
       labels:
         app: {{ .Values.name }}
+      annotations:
+        quelpoke/commit: {{ $tag | quote }}
     spec:
+      terminationGracePeriodSeconds: {{ .Values.rollout.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        # rend le disque inscriptible par l'utilisateur non-root (fichiers créés avant par root inclus)
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      {{- if .Values.rollout.sameNode }}
+      affinity:
+        podAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: {{ .Values.name }}
+              topologyKey: kubernetes.io/hostname
+      {{- end }}
       containers:
         - name: {{ .Values.name }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          image: "{{ .Values.image.repository }}:{{ $tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
-            - containerPort: {{ .Values.containerPort }}
+            - name: http
+              containerPort: {{ .Values.containerPort }}
           env:
             - name: VERSION
-              value: "{{ .Values.image.tag | default .Chart.AppVersion }}"
+              value: {{ .Values.version | default $tag | quote }}
             - name: DATA_DIR
               value: {{ .Values.persistence.mountPath | quote }}
+            - name: DRAIN_SECONDS
+              value: {{ .Values.rollout.drainSeconds | quote }}
           volumeMounts:
             - name: data
               mountPath: {{ .Values.persistence.mountPath }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # démarrage : on laisse jusqu'à 30 s avant que la liveness s'en mêle
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 15
+          # readiness : reçoit du trafic seulement s'il est prêt (et plus du tout pendant l'arrêt)
           readinessProbe:
             httpGet:
-              path: /
-              port: {{ .Values.containerPort }}
-            initialDelaySeconds: 2
-            periodSeconds: 5
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 1
+            successThreshold: 2
+          # liveness : redémarre le conteneur s'il ne répond plus
           livenessProbe:
             httpGet:
-              path: /
-              port: {{ .Values.containerPort }}
-            initialDelaySeconds: 10
-            periodSeconds: 15
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:

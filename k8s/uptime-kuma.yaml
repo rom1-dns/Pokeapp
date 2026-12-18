@@ -1,0 +1,85 @@
+# Uptime Kuma : surveillance de quelpoke (TP "Mesurer")
+# Accès : kubectl -n romain port-forward svc/uptime-kuma 3001:3001  puis http://localhost:3001
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: uptime-kuma-data
+  labels:
+    app: uptime-kuma
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uptime-kuma
+  labels:
+    app: uptime-kuma
+spec:
+  replicas: 1
+  # base SQLite sur un disque RWO : on arrête l'ancien pod avant de lancer le nouveau
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: uptime-kuma
+  template:
+    metadata:
+      labels:
+        app: uptime-kuma
+    spec:
+      containers:
+        - name: uptime-kuma
+          # version épinglée (jamais :latest) ; "slim" = 177 Mo au lieu de 590 Mo
+          image: louislam/uptime-kuma:2.5.11-slim
+          ports:
+            - name: http
+              containerPort: 3001
+          env:
+            - name: TZ
+              value: Europe/Paris
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+          # Kuma (Node.js + SQLite) a besoin de bien plus que 64Mi
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36   # jusqu'à 3 min (migration de la base au 1er démarrage)
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: uptime-kuma-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: uptime-kuma
+  labels:
+    app: uptime-kuma
+spec:
+  selector:
+    app: uptime-kuma
+  ports:
+    - name: http
+      port: 3001
+      targetPort: http

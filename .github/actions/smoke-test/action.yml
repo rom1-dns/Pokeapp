@@ -1,0 +1,20 @@
+name: Smoke test quelpoke
+description: Vérifie que le site répond et sert la bonne version (fait échouer le job sinon)
+inputs:
+  url:
+    description: URL publique de l'appli (avec / final), ex. https://quelpoke.copy-paste.pro/romain/
+    required: true
+  expected-version:
+    description: Version attendue (renvoyée par <url>version et affichée dans le titre)
+    required: true
+  timeout:
+    description: Temps maximum d'attente, en secondes
+    required: false
+    default: "120"
+runs:
+  using: docker
+  image: Dockerfile
+  args:
+    - ${{ inputs.url }}
+    - ${{ inputs.expected-version }}
+    - ${{ inputs.timeout }}
